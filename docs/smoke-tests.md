@@ -36,12 +36,14 @@ uv run satchel smoke . --host
 | Target | Automated Host Check |
 | --- | --- |
 | Claude | Runs `claude plugin validate <package>` when `claude` is installed. |
-| Codex | Uses structural checks; no non-mutating CLI validator is exposed. |
-| GitHub Copilot | Uses structural checks until a stable validator is available. |
-| Antigravity | Uses structural checks while the target remains experimental. |
+| Codex | Uses a structural fallback until a stable non-mutating validator is exposed. |
+| GitHub Copilot | Uses a structural fallback until a stable non-mutating validator is available. |
+| Antigravity | Uses a structural fallback while the target remains experimental. |
 
 Warnings from unavailable host validators do not fail the build. Host validator
 errors do fail the build.
+
+See `host-validators.md` for the validator registry and extension rules.
 
 ## Package Archives
 

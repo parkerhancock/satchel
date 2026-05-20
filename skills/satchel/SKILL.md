@@ -56,6 +56,8 @@ environment requires network access.
   other machine-readable diagnostics.
 - Use `--host` only when host CLIs are installed and non-mutating validation is
   appropriate for the current environment.
+- Host validation is registry-based. Read `../../docs/host-validators.md` when
+  changing validator behavior.
 - For installable Claude/Codex/Copilot plugin releases, configure remote
   marketplace sources and run `satchel check <package-root> --release --host`.
 - Set `targets.<target>.marketplace.patch: true` only when existing marketplace
@@ -72,5 +74,7 @@ environment requires network access.
 - Read `references/features.md` when answering what Satchel supports, choosing
   commands, updating docs, or planning roadmap work.
 - Read `references/workflows.md` when adding a new dual-target plugin package.
+- Read `../../docs/host-validators.md` when changing or explaining host CLI
+  validators.
 - Read `../../docs/marketplaces.md` when making a package installable through
   Claude, Codex, or Copilot marketplace flows.

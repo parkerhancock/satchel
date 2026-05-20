@@ -71,7 +71,7 @@ unknown fields on the package plugin entry, and unknown fields in plugin
 - structural output checks for enabled targets;
 - marketplace release checks for Codex, Claude, and Copilot;
 - optional host validators, currently including `claude plugin validate` when
-  available.
+  available through the host validator registry.
 
 Warnings do not fail the run. Errors fail the run.
 

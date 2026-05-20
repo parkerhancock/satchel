@@ -17,10 +17,12 @@ validation, and developer ergonomics before adding many more targets.
 - Target-scoped smoke tests and package archives.
 - Marketplace patch mode for preserving host-owned metadata.
 - Generated schema reference docs from the JSON Schema.
+- Host validator plugin registry for non-mutating CLI validators.
 
 ## Near-Term Work
 
-- Host-specific validator plugins as CLIs expose stable non-mutating commands.
+- Concrete Codex, Copilot, and Antigravity command validators when those CLIs
+  expose stable non-mutating plugin validation commands.
 
 ## Possible Integrations
 

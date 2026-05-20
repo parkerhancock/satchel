@@ -16,6 +16,8 @@ All notable changes to Satchel are tracked here.
 - Added marketplace patch mode with preservation of host-owned marketplace
   metadata.
 - Added generated schema reference docs from `schemas/satchel.schema.json`.
+- Added a host validator plugin registry for non-mutating CLI validators and
+  structural fallback checks.
 
 ## 0.1.0 - 2026-05-20
 

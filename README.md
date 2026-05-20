@@ -162,6 +162,7 @@ uv run satchel check my-plugin --json
 
 See `docs/diagnostics.md` for diagnostic codes and remediation guidance.
 See `docs/marketplaces.md` for marketplace installability workflows.
+See `docs/host-validators.md` for host validator behavior.
 
 Run a clean-copy smoke test:
 
@@ -268,7 +269,7 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 
 | Area | Status |
 | --- | --- |
-| Host validation | `satchel check --host` runs `claude plugin validate` when available and structural validators for generated Codex, Claude, Copilot, and Antigravity outputs. |
+| Host validation | `satchel check --host` uses a host validator registry, runs `claude plugin validate` when available, and reports structural fallbacks for hosts without stable validators. |
 | Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy; `--target` scopes the smoke run to one host. |
 | CI | `.github/workflows/ci.yml` runs lint, tests, `satchel check`, and `satchel smoke`. |
 | Packaging | `satchel pack --target` builds target-specific plugin archives; `pyproject.toml` and `.github/workflows/publish.yml` handle the Python package release. |
