@@ -21,15 +21,18 @@ Antigravity plugin files.
 
 ## Command Selection
 
-Use the command that fits the current environment:
+Use the command that fits the current environment. For the complete command and
+feature map, read `references/features.md`.
 
 ```bash
 # Inside the Satchel repository
+uv run satchel --version
 uv run satchel check .
 uv run satchel smoke .
 uv run satchel pack . --target claude --release
 
 # If Satchel is installed on PATH
+satchel --version
 satchel check .
 satchel smoke .
 satchel pack . --target claude --release
@@ -49,6 +52,8 @@ environment requires network access.
 - Put host-specific presentation metadata under `targets.codex` or
   host-specific target mappings.
 - Use `satchel report <package-root>` to explain portability status.
+- Use `satchel check <package-root> --json` for CI, editor integrations, or
+  other machine-readable diagnostics.
 - Use `--host` only when host CLIs are installed and non-mutating validation is
   appropriate for the current environment.
 - For installable Claude/Codex/Copilot plugin releases, configure remote
@@ -62,6 +67,8 @@ environment requires network access.
 ## References
 
 - Read `references/manifest.md` when changing `satchel.yaml` fields.
+- Read `references/features.md` when answering what Satchel supports, choosing
+  commands, updating docs, or planning roadmap work.
 - Read `references/workflows.md` when adding a new dual-target plugin package.
 - Read `../../docs/marketplaces.md` when making a package installable through
   Claude, Codex, or Copilot marketplace flows.

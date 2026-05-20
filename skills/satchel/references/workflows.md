@@ -13,6 +13,7 @@
 ## Create a Package
 
 ```bash
+satchel --version
 satchel init my-plugin
 satchel generate my-plugin
 satchel check my-plugin
@@ -33,6 +34,7 @@ satchel smoke my-plugin
 satchel check . --release
 satchel check . --host
 satchel smoke . --host
+satchel smoke . --target claude --host
 satchel pack . --target claude --release
 ```
 
@@ -56,6 +58,7 @@ For a repo that is itself a plugin:
 
 - Run lint and tests.
 - Run `satchel check .`.
+- Run `satchel check . --json` if CI or editor tooling consumes diagnostics.
 - Run `satchel check . --release`.
 - Run `satchel smoke .`.
 - Run `satchel pack . --target <target> --release` for each release archive
