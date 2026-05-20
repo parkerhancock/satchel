@@ -1,0 +1,50 @@
+---
+name: satchel
+description: Use when creating, validating, generating, or maintaining Satchel packages that build Codex and Claude plugin outputs from satchel.yaml.
+---
+
+# Satchel
+
+Use Satchel when a repository should maintain one product-agnostic source
+package and generate host-specific Codex and Claude plugin files.
+
+## Core Workflow
+
+1. Check for `satchel.yaml` at the package root.
+2. Edit `satchel.yaml`, `skills/`, and shared resources as the source of truth.
+3. Run `satchel generate <package-root>` after source changes.
+4. Run `satchel check <package-root>` before committing.
+5. Treat generated `.codex-plugin/`, `.claude-plugin/`, `.agents/plugins/`, and
+   `.claude-plugin/marketplace.json` files as build outputs.
+
+## Command Selection
+
+Use the command that fits the current environment:
+
+```bash
+# Inside the Satchel repository
+uv run satchel check .
+
+# If Satchel is installed on PATH
+satchel check .
+
+# For one-off use from source
+uvx --from git+https://github.com/parkerhancock/satchel satchel check .
+```
+
+Do not install dependencies or run `uvx` without user approval when the
+environment requires network access.
+
+## Editing Rules
+
+- Prefer adding schema support and tests over hand-editing generated host files.
+- Keep paths relative to the package root and beginning with `./`.
+- Put shared agent behavior in `skills/<name>/SKILL.md`.
+- Put host-specific presentation metadata under `targets.codex` or
+  `targets.claude`.
+- Use `satchel report <package-root>` to explain portability status.
+
+## References
+
+- Read `references/manifest.md` when changing `satchel.yaml` fields.
+- Read `references/workflows.md` when adding a new dual-target plugin package.

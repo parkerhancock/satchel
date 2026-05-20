@@ -20,7 +20,7 @@
 </p>
 
 > Status: early alpha. Satchel can generate and check Codex and Claude plugin
-> manifests today. Marketplace generation, host validators, and release
+> manifests and marketplace files today. Host install smoke tests and release
 > packaging are still needed before public launch.
 
 ## Why Satchel
@@ -50,6 +50,30 @@ The generated files live at:
 my-plugin/.codex-plugin/plugin.json
 my-plugin/.claude-plugin/plugin.json
 ```
+
+## Plugin Install
+
+Satchel is packaged with Satchel. The repository root contains `satchel.yaml`,
+the generated host manifests, generated marketplace files, and a shared
+`skills/satchel/SKILL.md`.
+
+Claude Code:
+
+```bash
+claude plugin marketplace add parkerhancock/satchel
+claude plugin install satchel@satchel-marketplace
+```
+
+Codex:
+
+```bash
+codex plugin marketplace add parkerhancock/satchel
+```
+
+Then restart Codex, open the plugin directory, choose the Satchel marketplace,
+and install the Satchel plugin. Codex can also read the generated repo
+marketplace at `.agents/plugins/marketplace.json`, which points back to the
+Git-backed Satchel plugin source.
 
 ## Features
 
@@ -132,6 +156,8 @@ targets:
 | `components.mcp.path` | `mcpServers` field | planned validation only |
 | `targets.codex.interface` | `interface` object | not emitted |
 | `targets.claude.displayName` | not emitted | `displayName` |
+| `targets.codex.marketplace` | `.agents/plugins/marketplace.json` | not emitted |
+| `targets.claude.marketplace` | not emitted | `.claude-plugin/marketplace.json` |
 
 Generated manifests should be treated as build outputs. Edit `satchel.yaml`
 instead.
@@ -149,25 +175,24 @@ instead.
 
 Satchel should not be announced publicly until these are done:
 
-- **Marketplace generation**: generate Codex `.agents/plugins/marketplace.json`
-  entries and Claude `.claude-plugin/marketplace.json` files from the same
-  source.
-- **Host validation adapters**: run `claude plugin validate` when available and
-  add a Codex structural validator for generated plugin packages.
+- **Install smoke tests**: test the generated Claude and Codex marketplace flows
+  in clean host environments.
+- **Host validation adapters**: expose `claude plugin validate` through
+  `satchel check` when available and add a Codex structural validator for
+  generated plugin packages.
 - **CI workflow**: add a GitHub Action that runs lint, tests, `satchel check`,
   and optional host validators.
 - **Public packaging**: add release metadata, publish to PyPI, and document
   `pipx install satchel` or `uv tool install satchel`.
-- **Project hygiene**: add `LICENSE`, `CONTRIBUTING.md`, issue templates, and a
-  small roadmap.
+- **Project hygiene**: add `CONTRIBUTING.md`, issue templates, and a small
+  roadmap.
 - **Schema documentation**: document every `satchel.yaml` field, default, and
   portability rule.
 - **Fixture suite**: add `skills-only`, `skills-and-mcp`, `claude-rich`,
   `codex-rich`, and `unsupported-mixed` conformance fixtures.
 - **Security policy**: document that Satchel parses packages without executing
   package code, define symlink behavior, and keep path traversal tests.
-- **Real demo**: ship one non-trivial dual-target plugin that users can install
-  in both Codex and Claude.
+- **Real demo**: ship one non-trivial dual-target plugin beyond Satchel itself.
 
 Good follow-up work after launch:
 

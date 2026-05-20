@@ -60,7 +60,37 @@ def test_rejects_paths_that_escape_package_root(tmp_path: Path) -> None:
     assert any("escapes package root" in diagnostic.message for diagnostic in diagnostics)
 
 
-def _write_package(root: Path) -> None:
+def test_generates_marketplaces_when_declared(tmp_path: Path) -> None:
+    _write_package(tmp_path, include_marketplaces=True)
+    root, data = load_manifest(tmp_path)
+
+    diagnostics = validate_manifest(root, data)
+    assert [d for d in diagnostics if d.severity == "error"] == []
+
+    outputs = build_outputs(root, data)
+    write_outputs(outputs)
+
+    codex = json.loads((tmp_path / ".agents/plugins/marketplace.json").read_text())
+    claude = json.loads((tmp_path / ".claude-plugin/marketplace.json").read_text())
+
+    assert codex["name"] == "demo-marketplace"
+    assert codex["plugins"][0]["source"]["source"] == "url"
+    assert codex["plugins"][0]["policy"]["installation"] == "AVAILABLE"
+    assert claude["name"] == "demo-marketplace"
+    assert claude["plugins"][0]["source"]["source"] == "github"
+    assert claude["plugins"][0]["skills"] == ["./skills/example"]
+
+
+def test_satchel_package_generated_outputs_are_fresh() -> None:
+    package_root = Path(__file__).resolve().parents[1]
+    root, data = load_manifest(package_root)
+
+    diagnostics = validate_manifest(root, data)
+    assert [d for d in diagnostics if d.severity == "error"] == []
+    assert stale_outputs(build_outputs(root, data)) == []
+
+
+def _write_package(root: Path, *, include_marketplaces: bool = False) -> None:
     (root / "skills/example").mkdir(parents=True)
     (root / "skills/example/SKILL.md").write_text(
         """---
@@ -73,8 +103,34 @@ description: Example portable skill.
         encoding="utf-8",
     )
     (root / ".mcp.json").write_text('{"mcpServers": {}}\n', encoding="utf-8")
+    marketplace_yaml = (
+        """
+    marketplace:
+      path: ./.agents/plugins/marketplace.json
+      name: demo-marketplace
+      source:
+        source: url
+        url: https://github.com/example/demo-plugin.git
+      category: Productivity
+      installation: AVAILABLE
+      authentication: ON_INSTALL"""
+        if include_marketplaces
+        else ""
+    )
+    claude_marketplace_yaml = (
+        """
+    marketplace:
+      path: ./.claude-plugin/marketplace.json
+      name: demo-marketplace
+      source:
+        source: github
+        repo: example/demo-plugin
+      category: Productivity"""
+        if include_marketplaces
+        else ""
+    )
     (root / "satchel.yaml").write_text(
-        """schema: satchel/v0
+        f"""schema: satchel/v0
 name: demo-plugin
 version: 0.1.0
 description: Demo product-agnostic plugin.
@@ -92,6 +148,7 @@ targets:
   codex:
     enabled: true
     manifest: ./.codex-plugin/plugin.json
+{marketplace_yaml}
     interface:
       displayName: Demo Plugin
       shortDescription: Demo product-agnostic plugin.
@@ -101,6 +158,7 @@ targets:
   claude:
     enabled: true
     manifest: ./.claude-plugin/plugin.json
+{claude_marketplace_yaml}
     displayName: Demo Plugin
 """,
         encoding="utf-8",

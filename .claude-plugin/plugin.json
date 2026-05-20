@@ -1,0 +1,22 @@
+{
+  "name": "satchel",
+  "displayName": "Satchel",
+  "version": "0.1.0",
+  "description": "Build Codex and Claude plugin manifests from one product-agnostic source package.",
+  "author": {
+    "name": "Parker Hancock",
+    "url": "https://github.com/parkerhancock"
+  },
+  "homepage": "https://github.com/parkerhancock/satchel",
+  "repository": "https://github.com/parkerhancock/satchel",
+  "license": "MIT",
+  "keywords": [
+    "agents",
+    "plugins",
+    "codex",
+    "claude",
+    "skills",
+    "mcp"
+  ],
+  "skills": "./skills/"
+}

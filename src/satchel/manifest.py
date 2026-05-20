@@ -151,6 +151,30 @@ def _validate_target_paths(root: Path, data: ManifestData) -> list[Diagnostic]:
             resolve_under_root(root, raw_path, label=f"targets.{name}.manifest")
         except SatchelError as exc:
             diagnostics.append(Diagnostic("error", str(exc), "satchel.yaml"))
+        marketplace = target.get("marketplace")
+        if marketplace is None:
+            continue
+        if not isinstance(marketplace, dict):
+            diagnostics.append(
+                Diagnostic("error", f"targets.{name}.marketplace must be a mapping", "satchel.yaml")
+            )
+            continue
+        marketplace_path = marketplace.get("path")
+        if marketplace_path is None:
+            continue
+        if not isinstance(marketplace_path, str):
+            diagnostics.append(
+                Diagnostic(
+                    "error",
+                    f"targets.{name}.marketplace.path must be a path",
+                    "satchel.yaml",
+                )
+            )
+            continue
+        try:
+            resolve_under_root(root, marketplace_path, label=f"targets.{name}.marketplace.path")
+        except SatchelError as exc:
+            diagnostics.append(Diagnostic("error", str(exc), "satchel.yaml"))
     return diagnostics
 
 
