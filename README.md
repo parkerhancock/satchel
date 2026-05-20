@@ -230,8 +230,9 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 | Demo | `examples/release-auditor/` is a non-trivial generated multi-target plugin. |
 
 Operational release steps are documented in `docs/release.md`: configure PyPI
-trusted publishing, cut a GitHub release, then verify `uv tool install satchel`
-or `pipx install satchel` after publishing.
+trusted publishing, cut a GitHub release, then verify
+`uv tool install satchel-agent` or `pipx install satchel-agent` after
+publishing. The installed CLI command is still `satchel`.
 
 Good follow-up work after public alpha:
 

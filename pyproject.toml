@@ -1,5 +1,5 @@
 [project]
-name = "satchel"
+name = "satchel-agent"
 version = "0.1.0"
 description = "Product-agnostic build tooling for agent plugin packages."
 readme = "README.md"

@@ -4,7 +4,8 @@ Satchel publishes from GitHub releases using trusted publishing to PyPI.
 
 ## One-Time Setup
 
-1. Create the PyPI project named `satchel`.
+1. Create the PyPI project named `satchel-agent`. The CLI command remains
+   `satchel`.
 2. Configure PyPI trusted publishing for this GitHub repository and the
    `publish.yml` workflow.
 3. Confirm the GitHub repository has Actions enabled.
@@ -35,14 +36,13 @@ to PyPI.
 After publish, verify installation:
 
 ```bash
-uv tool install satchel
+uv tool install satchel-agent
 satchel --help
 ```
 
 or:
 
 ```bash
-pipx install satchel
+pipx install satchel-agent
 satchel --help
 ```
-
