@@ -2,29 +2,40 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/parkerhancock/satchel/main/schemas/satchel.schema.json",
   "title": "Satchel Manifest",
+  "description": "Product-agnostic source manifest for Satchel agent plugin packages.",
   "type": "object",
   "required": ["schema", "name", "version", "description"],
   "additionalProperties": true,
   "properties": {
     "schema": {
-      "const": "satchel/v0"
+      "const": "satchel/v0",
+      "description": "Satchel schema version. The current schema identifier is satchel/v0.",
+      "examples": ["satchel/v0"]
     },
     "name": {
       "type": "string",
-      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "description": "Lowercase kebab-case package name copied into generated target manifests.",
+      "examples": ["my-plugin"]
     },
     "version": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Package version copied into generated target manifests and archives.",
+      "examples": ["0.1.0"]
     },
     "description": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "description": "Short package description copied into generated target manifests.",
+      "examples": ["Shared agent extension."]
     },
     "author": {
+      "description": "Author metadata copied to targets that support it.",
       "oneOf": [
         {
-          "type": "string"
+          "type": "string",
+          "description": "Author display name."
         },
         {
           "type": "object",
@@ -44,74 +55,98 @@
       ]
     },
     "homepage": {
-      "type": "string"
+      "type": "string",
+      "description": "Project homepage URL copied where supported.",
+      "examples": ["https://example.com/my-plugin"]
     },
     "repository": {
-      "type": "string"
+      "type": "string",
+      "description": "Source repository URL copied where supported.",
+      "examples": ["https://github.com/example/my-plugin"]
     },
     "license": {
-      "type": "string"
+      "type": "string",
+      "description": "Package license identifier copied where supported.",
+      "examples": ["MIT"]
     },
     "keywords": {
       "type": "array",
+      "description": "Search keywords copied where supported.",
       "items": {
         "type": "string"
-      }
+      },
+      "examples": [["agents", "skills"]]
     },
     "components": {
       "type": "object",
+      "description": "Shared source components used by one or more generated targets.",
       "additionalProperties": false,
       "properties": {
         "skills": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "Portable skill directory. Each child skill needs SKILL.md."
         },
         "mcp": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "JSON MCP server configuration."
         },
         "hooks": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "Hook configuration copied or referenced by targets that support hooks."
         },
         "agents": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "Agent definition directory for targets that support agents."
         },
         "commands": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "Command definition directory for targets that support commands."
         },
         "lsp": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "LSP server configuration for targets that support LSP."
         },
         "rules": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "Rule files copied into experimental Antigravity output."
         },
         "apps": {
-          "$ref": "#/$defs/component"
+          "$ref": "#/$defs/component",
+          "description": "Codex app configuration."
         }
       }
     },
     "targets": {
       "type": "object",
+      "description": "Host-specific output configuration.",
       "additionalProperties": true,
       "properties": {
         "codex": {
-          "$ref": "#/$defs/target"
+          "$ref": "#/$defs/target",
+          "description": "Codex plugin manifest and marketplace output."
         },
         "claude": {
-          "$ref": "#/$defs/target"
+          "$ref": "#/$defs/target",
+          "description": "Claude plugin manifest and marketplace output."
         },
         "copilot": {
-          "$ref": "#/$defs/target"
+          "$ref": "#/$defs/target",
+          "description": "GitHub Copilot plugin manifest and marketplace output."
         },
         "antigravity": {
-          "$ref": "#/$defs/target"
+          "$ref": "#/$defs/target",
+          "description": "Experimental Antigravity local package output."
         }
       }
     }
   },
   "$defs": {
     "component": {
+      "description": "A shared package component path. Use a relative path inside the package root.",
       "oneOf": [
         {
-          "type": "string"
+          "type": "string",
+          "description": "Relative path to the component."
         },
         {
           "type": "object",
@@ -119,7 +154,8 @@
           "additionalProperties": true,
           "properties": {
             "path": {
-              "type": "string"
+              "type": "string",
+              "description": "Relative path to the component."
             }
           }
         }
@@ -130,23 +166,80 @@
       "additionalProperties": true,
       "properties": {
         "enabled": {
-          "type": "boolean"
+          "type": "boolean",
+          "description": "Set false to disable this target.",
+          "default": true
         },
         "manifest": {
-          "type": "string"
+          "type": "string",
+          "description": "Relative path for the generated target manifest."
+        },
+        "rootManifest": {
+          "type": "string",
+          "description": "Optional extra root manifest path used by the Copilot target."
+        },
+        "output": {
+          "type": "string",
+          "description": "Output directory for targets that generate local package layouts."
+        },
+        "experimental": {
+          "type": "boolean",
+          "description": "Marks an enabled experimental target as intentionally experimental."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Human-facing display name used by targets that support it."
+        },
+        "interface": {
+          "type": "object",
+          "description": "Codex interface metadata copied into the Codex plugin manifest.",
+          "additionalProperties": true
         },
         "marketplace": {
           "type": "object",
+          "description": "Marketplace catalog output configuration.",
           "additionalProperties": true,
           "properties": {
             "path": {
-              "type": "string"
+              "type": "string",
+              "description": "Relative path for the generated marketplace file."
             },
             "name": {
-              "type": "string"
+              "type": "string",
+              "description": "Marketplace catalog name."
             },
             "patch": {
-              "type": "boolean"
+              "type": "boolean",
+              "description": "Preserve host-owned marketplace metadata while updating generated plugin fields.",
+              "default": false
+            },
+            "source": {
+              "description": "Target-specific plugin source declaration used by marketplace install flows.",
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              ]
+            },
+            "category": {
+              "type": "string",
+              "description": "Marketplace category copied where supported."
+            },
+            "description": {
+              "type": "string",
+              "description": "Marketplace-level description copied where supported."
+            },
+            "installation": {
+              "type": "string",
+              "description": "Codex marketplace installation policy."
+            },
+            "authentication": {
+              "type": "string",
+              "description": "Codex marketplace authentication policy."
             }
           }
         }

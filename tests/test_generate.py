@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 import yaml
@@ -214,6 +216,21 @@ def test_json_schema_is_valid_json() -> None:
 
     assert schema["title"] == "Satchel Manifest"
     assert schema["properties"]["schema"]["const"] == "satchel/v0"
+
+
+def test_generated_schema_reference_is_fresh() -> None:
+    package_root = Path(__file__).resolve().parents[1]
+    script = package_root / "scripts/generate_schema_docs.py"
+
+    result = subprocess.run(
+        [sys.executable, str(script), "--check"],
+        cwd=package_root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+
+    assert result.returncode == 0, result.stderr
 
 
 def _write_package(

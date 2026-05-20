@@ -15,6 +15,7 @@ All notable changes to Satchel are tracked here.
   validation and archive builds.
 - Added marketplace patch mode with preservation of host-owned marketplace
   metadata.
+- Added generated schema reference docs from `schemas/satchel.schema.json`.
 
 ## 0.1.0 - 2026-05-20
 

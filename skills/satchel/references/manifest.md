@@ -78,5 +78,6 @@ existing marketplace file contains host-owned metadata that should survive
 generation. Keep Antigravity marked experimental until the generated package has
 been tested against the current host.
 
-Prefer `docs/schema.md` for the complete human-readable schema and
-`schemas/satchel.schema.json` for editor integration.
+Prefer `docs/schema.md` for the human guide, `docs/schema-reference.md` for the
+generated field reference, and `schemas/satchel.schema.json` for editor
+integration.

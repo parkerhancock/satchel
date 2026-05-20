@@ -3,6 +3,9 @@
 Satchel uses one YAML file as the source of truth for every generated target.
 The current schema identifier is `satchel/v0`.
 
+This page is the hand-written schema guide. For the exhaustive generated field
+reference, see `schema-reference.md`.
+
 ## Root Fields
 
 | Field | Required | Type | Purpose |

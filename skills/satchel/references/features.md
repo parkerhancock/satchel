@@ -64,6 +64,7 @@ unknown fields on the package plugin entry, and unknown fields in plugin
 `satchel check` and `satchel smoke` cover:
 
 - schema and required manifest fields;
+- freshness of generated schema reference docs;
 - safe relative component and target paths;
 - skill directory shape and required `SKILL.md` frontmatter;
 - generated-file missing/stale detection;

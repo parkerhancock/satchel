@@ -16,11 +16,11 @@ validation, and developer ergonomics before adding many more targets.
 - Marketplace installability docs and `satchel check --release`.
 - Target-scoped smoke tests and package archives.
 - Marketplace patch mode for preserving host-owned metadata.
+- Generated schema reference docs from the JSON Schema.
 
 ## Near-Term Work
 
 - Host-specific validator plugins as CLIs expose stable non-mutating commands.
-- Generated documentation from the JSON Schema.
 
 ## Possible Integrations
 

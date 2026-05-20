@@ -273,7 +273,7 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 | CI | `.github/workflows/ci.yml` runs lint, tests, `satchel check`, and `satchel smoke`. |
 | Packaging | `satchel pack --target` builds target-specific plugin archives; `pyproject.toml` and `.github/workflows/publish.yml` handle the Python package release. |
 | Project hygiene | `CONTRIBUTING.md`, `SECURITY.md`, `ROADMAP.md`, and issue templates are present. |
-| Schema docs | `docs/schema.md` and `schemas/satchel.schema.json` document the manifest. |
+| Schema docs | `docs/schema.md`, generated `docs/schema-reference.md`, and `schemas/satchel.schema.json` document the manifest. |
 | Fixtures | `fixtures/` covers skills-only, skills-and-MCP, Claude-rich, Codex-rich, Copilot-rich, Antigravity-rich, and unsupported-target packages. |
 | Demo | `examples/release-auditor/` is a non-trivial generated multi-target plugin. |
 
@@ -285,7 +285,6 @@ publishing. The installed CLI command is still `satchel`.
 Good follow-up work after public alpha:
 
 - optional `plugin-scanner verify` integration
-- generated docs from `schemas/satchel.schema.json`
 
 ## Development
 
