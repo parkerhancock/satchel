@@ -4,7 +4,8 @@
 
 1. Create `satchel.yaml`.
 2. Put shared skills under `skills/<name>/SKILL.md`.
-3. Configure `targets.codex` and `targets.claude`.
+3. Configure `targets.codex`, `targets.claude`, and any other target adapters
+   the package should support.
 4. Run `satchel generate .`.
 5. Run `satchel check .`.
 6. Validate with host tools when available.
@@ -26,3 +27,7 @@ For a repo that is itself a plugin:
 - Run `claude plugin validate .` when Claude Code is installed.
 - Confirm the Codex marketplace path and source type match the intended install
   flow.
+- Confirm the Copilot marketplace path and source type match the intended
+  install flow.
+- Keep Antigravity output marked experimental until local host validation has
+  been run against the generated package.

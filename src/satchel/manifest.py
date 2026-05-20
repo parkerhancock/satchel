@@ -84,6 +84,16 @@ def get_target(data: ManifestData, name: str) -> dict[str, Any]:
 
 
 def target_enabled(data: ManifestData, name: str) -> bool:
+    try:
+        from satchel.targets import all_adapters
+    except ImportError:
+        all_adapters = None
+
+    if all_adapters:
+        for adapter in all_adapters():
+            if adapter.name == name:
+                return adapter.enabled(data)
+
     target = get_target(data, name)
     return target.get("enabled", True) is not False
 
@@ -114,7 +124,7 @@ def _validate_component_paths(root: Path, data: ManifestData) -> list[Diagnostic
     if components is not None and not isinstance(components, dict):
         return [Diagnostic("error", "components must be a mapping", "satchel.yaml")]
 
-    for name in ("skills", "mcp", "hooks"):
+    for name in ("skills", "mcp", "hooks", "agents", "commands", "lsp", "rules", "apps"):
         raw_path = get_component_path(data, name)
         if not raw_path:
             continue
@@ -132,49 +142,29 @@ def _validate_component_paths(root: Path, data: ManifestData) -> list[Diagnostic
 
 def _validate_target_paths(root: Path, data: ManifestData) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
-    defaults = {
-        "codex": "./.codex-plugin/plugin.json",
-        "claude": "./.claude-plugin/plugin.json",
-    }
+    targets = data.get("targets", {})
+    if targets is not None and not isinstance(targets, dict):
+        return [Diagnostic("error", "targets must be a mapping", "satchel.yaml")]
 
-    for name, default_path in defaults.items():
-        if not target_enabled(data, name):
-            continue
-        target = get_target(data, name)
-        raw_path = target.get("manifest", default_path)
-        if not isinstance(raw_path, str):
-            diagnostics.append(
-                Diagnostic("error", f"targets.{name}.manifest must be a path", "satchel.yaml")
-            )
-            continue
-        try:
-            resolve_under_root(root, raw_path, label=f"targets.{name}.manifest")
-        except SatchelError as exc:
-            diagnostics.append(Diagnostic("error", str(exc), "satchel.yaml"))
-        marketplace = target.get("marketplace")
-        if marketplace is None:
-            continue
-        if not isinstance(marketplace, dict):
-            diagnostics.append(
-                Diagnostic("error", f"targets.{name}.marketplace must be a mapping", "satchel.yaml")
-            )
-            continue
-        marketplace_path = marketplace.get("path")
-        if marketplace_path is None:
-            continue
-        if not isinstance(marketplace_path, str):
-            diagnostics.append(
-                Diagnostic(
-                    "error",
-                    f"targets.{name}.marketplace.path must be a path",
-                    "satchel.yaml",
+    if isinstance(targets, dict):
+        for name, target in targets.items():
+            if not isinstance(target, dict):
+                diagnostics.append(
+                    Diagnostic("error", f"targets.{name} must be a mapping", "satchel.yaml")
                 )
+
+    from satchel.targets import all_adapters
+
+    known_targets = set()
+    for adapter in all_adapters():
+        known_targets.add(adapter.name)
+        diagnostics.extend(adapter.validate(root, data))
+
+    if isinstance(targets, dict):
+        for name in sorted(set(targets) - known_targets):
+            diagnostics.append(
+                Diagnostic("warning", f"unknown target {name!r} will be ignored", "satchel.yaml")
             )
-            continue
-        try:
-            resolve_under_root(root, marketplace_path, label=f"targets.{name}.marketplace.path")
-        except SatchelError as exc:
-            diagnostics.append(Diagnostic("error", str(exc), "satchel.yaml"))
     return diagnostics
 
 

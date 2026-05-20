@@ -148,6 +148,18 @@ targets:
     enabled: true
     manifest: ./.claude-plugin/plugin.json
     displayName: {display_name}
+
+  copilot:
+    enabled: true
+    manifest: ./.github/plugin/plugin.json
+    marketplace:
+      path: ./.github/plugin/marketplace.json
+      name: {name}-marketplace
+
+  antigravity:
+    enabled: false
+    experimental: true
+    output: ./.agents/plugins/{name}
 """
 
 

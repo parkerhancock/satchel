@@ -2,7 +2,7 @@
   "name": "satchel",
   "displayName": "Satchel",
   "version": "0.1.0",
-  "description": "Build Codex and Claude plugin manifests from one product-agnostic source package.",
+  "description": "Build agent plugin manifests from one product-agnostic source package.",
   "author": {
     "name": "Parker Hancock",
     "url": "https://github.com/parkerhancock"
@@ -15,6 +15,8 @@
     "plugins",
     "codex",
     "claude",
+    "copilot",
+    "antigravity",
     "skills",
     "mcp"
   ],

@@ -1,12 +1,13 @@
 ---
 name: satchel
-description: Use when creating, validating, generating, or maintaining Satchel packages that build Codex and Claude plugin outputs from satchel.yaml.
+description: Use when creating, validating, generating, or maintaining Satchel packages that build multi-target agent plugin outputs from satchel.yaml.
 ---
 
 # Satchel
 
 Use Satchel when a repository should maintain one product-agnostic source
-package and generate host-specific Codex and Claude plugin files.
+package and generate host-specific Codex, Claude, Copilot, and experimental
+Antigravity plugin files.
 
 ## Core Workflow
 
@@ -14,8 +15,8 @@ package and generate host-specific Codex and Claude plugin files.
 2. Edit `satchel.yaml`, `skills/`, and shared resources as the source of truth.
 3. Run `satchel generate <package-root>` after source changes.
 4. Run `satchel check <package-root>` before committing.
-5. Treat generated `.codex-plugin/`, `.claude-plugin/`, `.agents/plugins/`, and
-   `.claude-plugin/marketplace.json` files as build outputs.
+5. Treat generated `.codex-plugin/`, `.claude-plugin/`, `.github/plugin/`,
+   `.agents/plugins/`, and marketplace files as build outputs.
 
 ## Command Selection
 
@@ -41,7 +42,7 @@ environment requires network access.
 - Keep paths relative to the package root and beginning with `./`.
 - Put shared agent behavior in `skills/<name>/SKILL.md`.
 - Put host-specific presentation metadata under `targets.codex` or
-  `targets.claude`.
+  host-specific target mappings.
 - Use `satchel report <package-root>` to explain portability status.
 
 ## References

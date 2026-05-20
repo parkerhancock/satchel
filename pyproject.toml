@@ -1,14 +1,14 @@
 [project]
 name = "satchel"
 version = "0.1.0"
-description = "Product-agnostic build tooling for Codex and Claude agent extensions."
+description = "Product-agnostic build tooling for agent plugin packages."
 readme = "README.md"
 authors = [
     { name = "Parker Hancock", email = "parker@hancock.ai" }
 ]
 license = "MIT"
 requires-python = ">=3.11"
-keywords = ["agents", "plugins", "codex", "claude", "skills", "mcp"]
+keywords = ["agents", "plugins", "codex", "claude", "copilot", "antigravity", "skills", "mcp"]
 dependencies = [
     "pyyaml>=6.0",
 ]

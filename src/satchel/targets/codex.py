@@ -1,0 +1,146 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from satchel.core import GeneratedFile, ManifestData, PortabilityFinding
+from satchel.manifest import get_target
+from satchel.targets.base import (
+    BaseTargetAdapter,
+    common_manifest,
+    component_json_path,
+    format_json,
+    marketplace_config,
+    title_from_name,
+)
+
+
+class CodexAdapter(BaseTargetAdapter):
+    name = "codex"
+    enabled_by_default = True
+    default_manifest_path = "./.codex-plugin/plugin.json"
+
+    def outputs(self, root: Path, data: ManifestData) -> list[GeneratedFile]:
+        if not self.enabled(data):
+            return []
+        outputs = [
+            GeneratedFile(
+                target="codex",
+                path=self.manifest_path(root, data) or root / ".codex-plugin/plugin.json",
+                content=format_json(_manifest(root, data)),
+            )
+        ]
+        marketplace_path = self.marketplace_path(root, data)
+        if marketplace_path:
+            outputs.append(
+                GeneratedFile(
+                    target="codex-marketplace",
+                    path=marketplace_path,
+                    content=format_json(_marketplace(data)),
+                )
+            )
+        return outputs
+
+    def report(self, root: Path, data: ManifestData) -> list[PortabilityFinding]:
+        findings = super().report(root, data)
+        if self.enabled(data):
+            findings.extend(
+                [
+                    PortabilityFinding("codex", "skills", "native", "skills/ when declared"),
+                    PortabilityFinding("codex", "mcp", "native", ".mcp.json through mcpServers"),
+                    PortabilityFinding(
+                        "codex",
+                        "hooks",
+                        "approximated",
+                        "plugin hooks require host feature flag",
+                    ),
+                    PortabilityFinding("codex", "apps", "native", ".app.json when declared"),
+                ]
+            )
+        return findings
+
+
+def _manifest(root: Path, data: ManifestData) -> dict[str, Any]:
+    target = get_target(data, "codex")
+    interface = target.get("interface", {})
+    if not isinstance(interface, dict):
+        interface = {}
+
+    manifest = common_manifest(data)
+    skills = component_json_path(root, data, "skills", trailing_slash=True)
+    if skills:
+        manifest["skills"] = skills
+    mcp = component_json_path(root, data, "mcp")
+    if mcp:
+        manifest["mcpServers"] = mcp
+    apps = component_json_path(root, data, "apps")
+    if apps:
+        manifest["apps"] = apps
+    hooks = component_json_path(root, data, "hooks")
+    if hooks:
+        manifest["hooks"] = hooks
+
+    codex_interface = _interface(data, interface)
+    if codex_interface:
+        manifest["interface"] = codex_interface
+    return manifest
+
+
+def _marketplace(data: ManifestData) -> dict[str, Any]:
+    target = get_target(data, "codex")
+    marketplace = marketplace_config(target)
+    interface = target.get("interface", {})
+    if not isinstance(interface, dict):
+        interface = {}
+
+    display_name = interface.get("displayName") or title_from_name(str(data.get("name", "")))
+    return {
+        "name": marketplace.get("name", f"{data['name']}-marketplace"),
+        "interface": {
+            "displayName": marketplace.get("displayName", display_name),
+        },
+        "plugins": [
+            {
+                "name": data["name"],
+                "source": marketplace.get("source", {"source": "local", "path": "./"}),
+                "policy": {
+                    "installation": marketplace.get("installation", "AVAILABLE"),
+                    "authentication": marketplace.get("authentication", "ON_INSTALL"),
+                },
+                "category": marketplace.get("category", interface.get("category", "Productivity")),
+            }
+        ],
+    }
+
+
+def _interface(data: ManifestData, interface: dict[str, Any]) -> dict[str, Any]:
+    author = data.get("author")
+    author_name = author.get("name") if isinstance(author, dict) else author
+    result: dict[str, Any] = {}
+    defaults = {
+        "displayName": title_from_name(str(data.get("name", ""))),
+        "shortDescription": data.get("description"),
+        "developerName": author_name,
+        "category": "Productivity",
+    }
+
+    for field, default in defaults.items():
+        value = interface.get(field, default)
+        if value:
+            result[field] = value
+
+    for field in (
+        "longDescription",
+        "capabilities",
+        "websiteURL",
+        "privacyPolicyURL",
+        "termsOfServiceURL",
+        "defaultPrompt",
+        "brandColor",
+        "composerIcon",
+        "logo",
+        "screenshots",
+    ):
+        if field in interface:
+            result[field] = interface[field]
+    return result

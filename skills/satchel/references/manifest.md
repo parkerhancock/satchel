@@ -19,6 +19,10 @@ components:
     path: ./.mcp.json
   hooks:
     path: ./hooks/hooks.json
+  agents:
+    path: ./agents
+  rules:
+    path: ./rules
 ```
 
 Component paths must stay inside the package root.
@@ -50,6 +54,28 @@ targets:
     displayName: My Plugin
 ```
 
-Marketplace `source` values are target-specific. Codex supports local and
-Git-backed sources. Claude supports GitHub, git URL, remote marketplace URL, and
-local marketplace sources.
+Copilot output:
+
+```yaml
+targets:
+  copilot:
+    enabled: true
+    manifest: ./.github/plugin/plugin.json
+    marketplace:
+      path: ./.github/plugin/marketplace.json
+```
+
+Experimental Antigravity output:
+
+```yaml
+targets:
+  antigravity:
+    enabled: false
+    experimental: true
+    output: ./.agents/plugins/my-plugin
+```
+
+Marketplace `source` values are target-specific. Codex, Claude, and Copilot use
+different source object conventions. Antigravity marketplace behavior is not
+enabled yet; use it as an experimental local package output until host
+validation is wired in.

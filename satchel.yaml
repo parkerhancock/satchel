@@ -1,7 +1,7 @@
 schema: satchel/v0
 name: satchel
 version: 0.1.0
-description: Build Codex and Claude plugin manifests from one product-agnostic source package.
+description: Build agent plugin manifests from one product-agnostic source package.
 author:
   name: Parker Hancock
   url: https://github.com/parkerhancock
@@ -13,6 +13,8 @@ keywords:
   - plugins
   - codex
   - claude
+  - copilot
+  - antigravity
   - skills
   - mcp
 
@@ -37,15 +39,15 @@ targets:
       authentication: ON_INSTALL
     interface:
       displayName: Satchel
-      shortDescription: Build Codex and Claude plugins from one source package.
-      longDescription: Product-agnostic authoring tools for agent extensions. Satchel keeps satchel.yaml as the source of truth, then generates host-specific Codex and Claude plugin files and checks generated-file drift.
+      shortDescription: Build agent plugins from one source package.
+      longDescription: Product-agnostic authoring tools for agent extensions. Satchel keeps satchel.yaml as the source of truth, then generates host-specific plugin files and checks generated-file drift.
       category: Productivity
       capabilities:
         - Read
         - Write
       websiteURL: https://github.com/parkerhancock/satchel
       defaultPrompt:
-        - Use Satchel to add or validate a dual-target Codex and Claude plugin package.
+        - Use Satchel to add or validate a product-agnostic agent plugin package.
       brandColor: "#e5a82f"
       logo: ./assets/logo.svg
       composerIcon: ./assets/logo.svg
@@ -64,3 +66,20 @@ targets:
         ref: main
       category: Productivity
     displayName: Satchel
+
+  copilot:
+    enabled: true
+    manifest: ./.github/plugin/plugin.json
+    marketplace:
+      path: ./.github/plugin/marketplace.json
+      name: satchel-marketplace
+      source:
+        type: github
+        repo: parkerhancock/satchel
+        ref: main
+      category: Productivity
+
+  antigravity:
+    enabled: false
+    experimental: true
+    output: ./.agents/plugins/satchel

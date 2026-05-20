@@ -1,7 +1,7 @@
 schema: satchel/v0
 name: basic-satchel-plugin
 version: 0.1.0
-description: Basic Satchel package that generates Codex and Claude manifests.
+description: Basic Satchel package that generates multi-target plugin manifests.
 author:
   name: Example Team
 keywords:
@@ -27,3 +27,12 @@ targets:
     enabled: true
     manifest: ./.claude-plugin/plugin.json
     displayName: Basic Satchel Plugin
+
+  copilot:
+    enabled: true
+    manifest: ./.github/plugin/plugin.json
+
+  antigravity:
+    enabled: false
+    experimental: true
+    output: ./.agents/plugins/basic-satchel-plugin

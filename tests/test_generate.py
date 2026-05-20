@@ -81,6 +81,50 @@ def test_generates_marketplaces_when_declared(tmp_path: Path) -> None:
     assert claude["plugins"][0]["skills"] == ["./skills/example"]
 
 
+def test_generates_copilot_manifest_and_marketplace_when_declared(tmp_path: Path) -> None:
+    _write_package(tmp_path, include_copilot=True)
+    root, data = load_manifest(tmp_path)
+
+    diagnostics = validate_manifest(root, data)
+    assert [d for d in diagnostics if d.severity == "error"] == []
+
+    write_outputs(build_outputs(root, data))
+
+    manifest = json.loads((tmp_path / ".github/plugin/plugin.json").read_text())
+    marketplace = json.loads((tmp_path / ".github/plugin/marketplace.json").read_text())
+
+    assert manifest["name"] == "demo-plugin"
+    assert manifest["skills"] == "./skills/"
+    assert manifest["mcpServers"] == "./.mcp.json"
+    assert marketplace["name"] == "demo-marketplace"
+    assert marketplace["plugins"][0]["source"]["type"] == "github"
+
+
+def test_generates_antigravity_package_when_declared(tmp_path: Path) -> None:
+    _write_package(tmp_path, include_antigravity=True)
+    (tmp_path / "hooks").mkdir()
+    (tmp_path / "hooks/hooks.json").write_text('{"format": {"Stop": []}}\n', encoding="utf-8")
+    (tmp_path / "agents/reviewer").mkdir(parents=True)
+    (tmp_path / "agents/reviewer/AGENT.md").write_text("Review code.\n", encoding="utf-8")
+    root, data = load_manifest(tmp_path)
+
+    diagnostics = validate_manifest(root, data)
+    assert [d for d in diagnostics if d.severity == "error"] == []
+
+    write_outputs(build_outputs(root, data))
+
+    output_root = tmp_path / ".agents/plugins/demo-plugin"
+    manifest = json.loads((output_root / "plugin.json").read_text())
+    mcp = json.loads((output_root / "mcp_config.json").read_text())
+    hooks = json.loads((output_root / "hooks.json").read_text())
+
+    assert manifest == {"name": "demo-plugin"}
+    assert mcp == {"mcpServers": {}}
+    assert hooks == {"format": {"Stop": []}}
+    assert (output_root / "skills/example/SKILL.md").exists()
+    assert (output_root / "agents/reviewer/AGENT.md").exists()
+
+
 def test_satchel_package_generated_outputs_are_fresh() -> None:
     package_root = Path(__file__).resolve().parents[1]
     root, data = load_manifest(package_root)
@@ -90,7 +134,13 @@ def test_satchel_package_generated_outputs_are_fresh() -> None:
     assert stale_outputs(build_outputs(root, data)) == []
 
 
-def _write_package(root: Path, *, include_marketplaces: bool = False) -> None:
+def _write_package(
+    root: Path,
+    *,
+    include_marketplaces: bool = False,
+    include_copilot: bool = False,
+    include_antigravity: bool = False,
+) -> None:
     (root / "skills/example").mkdir(parents=True)
     (root / "skills/example/SKILL.md").write_text(
         """---
@@ -129,6 +179,38 @@ description: Example portable skill.
         if include_marketplaces
         else ""
     )
+    copilot_yaml = (
+        """
+  copilot:
+    enabled: true
+    manifest: ./.github/plugin/plugin.json
+    marketplace:
+      path: ./.github/plugin/marketplace.json
+      name: demo-marketplace
+      source:
+        type: github
+        repo: example/demo-plugin"""
+        if include_copilot
+        else ""
+    )
+    antigravity_components_yaml = (
+        """
+  hooks:
+    path: ./hooks/hooks.json
+  agents:
+    path: ./agents"""
+        if include_antigravity
+        else ""
+    )
+    antigravity_target_yaml = (
+        """
+  antigravity:
+    enabled: true
+    experimental: true
+    output: ./.agents/plugins/demo-plugin"""
+        if include_antigravity
+        else ""
+    )
     (root / "satchel.yaml").write_text(
         f"""schema: satchel/v0
 name: demo-plugin
@@ -144,6 +226,7 @@ components:
     path: ./skills
   mcp:
     path: ./.mcp.json
+{antigravity_components_yaml}
 targets:
   codex:
     enabled: true
@@ -160,6 +243,8 @@ targets:
     manifest: ./.claude-plugin/plugin.json
 {claude_marketplace_yaml}
     displayName: Demo Plugin
+{copilot_yaml}
+{antigravity_target_yaml}
 """,
         encoding="utf-8",
     )

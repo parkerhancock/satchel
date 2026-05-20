@@ -26,7 +26,15 @@ class Diagnostic:
 class GeneratedFile:
     target: str
     path: Path
-    content: str
+    content: str | bytes
+
+
+@dataclass(frozen=True)
+class PortabilityFinding:
+    target: str
+    component: str
+    status: str
+    detail: str
 
 
 ManifestData = dict[str, Any]
