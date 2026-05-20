@@ -12,7 +12,7 @@ from satchel import __version__
 from satchel.core import Diagnostic, SatchelError
 from satchel.generate import build_outputs, portability_report, stale_outputs, write_outputs
 from satchel.manifest import NAME_RE, load_manifest, raise_for_errors, validate_manifest
-from satchel.validate import host_diagnostics, structural_diagnostics
+from satchel.validate import host_diagnostics, marketplace_diagnostics, structural_diagnostics
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -58,6 +58,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--json",
         action="store_true",
         help="write machine-readable diagnostics to stdout",
+    )
+    check.add_argument(
+        "--release",
+        action="store_true",
+        help="require release-ready remote marketplace sources",
     )
     check.set_defaults(func=_cmd_check)
 
@@ -123,6 +128,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     if not _has_errors(diagnostics):
         diagnostics.extend(stale_outputs(build_outputs(root, data)))
         diagnostics.extend(structural_diagnostics(root, data))
+        diagnostics.extend(marketplace_diagnostics(root, data, release=args.release))
         if args.host and not _has_errors(diagnostics):
             diagnostics.extend(host_diagnostics(root, data, timeout=args.host_timeout))
     if args.json:

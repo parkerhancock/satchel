@@ -17,6 +17,7 @@ class AntigravityAdapter(BaseTargetAdapter):
     name = "antigravity"
     enabled_by_default = False
     default_manifest_path = None
+    supports_marketplace = False
 
     def validate(self, root: Path, data: ManifestData) -> list[Diagnostic]:
         diagnostics = super().validate(root, data)

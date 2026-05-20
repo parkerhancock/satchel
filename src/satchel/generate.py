@@ -71,6 +71,10 @@ def portability_report(root: Path, data: ManifestData) -> list[str]:
                 lines.append(f"  {finding.target}: {finding.status} -> {finding.detail}")
                 break
 
+    lines.extend(["", "marketplaces:"])
+    for adapter in all_adapters():
+        lines.append(f"  {adapter.name}: {adapter.marketplace_installability(data)}")
+
     skills = get_component_path(data, "skills")
     mcp = get_component_path(data, "mcp")
     hooks = get_component_path(data, "hooks")

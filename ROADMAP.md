@@ -13,10 +13,10 @@ validation, and developer ergonomics before adding many more targets.
 - JSON Schema and fixture-based conformance tests.
 - `satchel --version` and `satchel check --json` for automation.
 - On-demand release smoke workflow for PyPI and GitHub-tag installs.
+- Marketplace installability docs and `satchel check --release`.
 
 ## Near-Term Work
 
-- Diagnostic documentation with code meanings and likely fixes.
 - `satchel pack --target codex|claude|copilot|antigravity`
 - `satchel smoke --target codex|claude|copilot|antigravity`
 - Host-specific validator plugins as CLIs expose stable non-mutating commands.

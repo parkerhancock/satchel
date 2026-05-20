@@ -9,6 +9,8 @@ All notable changes to Satchel are tracked here.
   diagnostic codes.
 - Added release smoke workflow support for PyPI and GitHub-tag installs.
 - Added public install badges and PyPI-first quick start docs.
+- Added marketplace installability docs and `satchel check --release`.
+- Added release diagnostics for missing or local-only marketplace sources.
 
 ## 0.1.0 - 2026-05-20
 
@@ -20,4 +22,3 @@ All notable changes to Satchel are tracked here.
   tests.
 - Added fixture suite, JSON Schema, CI, release workflow, and release-auditor
   demo.
-

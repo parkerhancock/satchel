@@ -30,12 +30,14 @@ satchel smoke my-plugin
 ## Release Validation
 
 ```bash
+satchel check . --release
 satchel check . --host
 satchel smoke . --host
 ```
 
 `--host` runs non-mutating host validators where Satchel knows one. Targets
 without a known non-mutating validator use structural checks and emit warnings.
+`--release` requires remote marketplace sources for enabled installable targets.
 
 ## Make a Repo Recursive
 
@@ -53,6 +55,7 @@ For a repo that is itself a plugin:
 
 - Run lint and tests.
 - Run `satchel check .`.
+- Run `satchel check . --release`.
 - Run `satchel smoke .`.
 - Run `claude plugin validate .` when Claude Code is installed.
 - Confirm the Codex marketplace path and source type match the intended install

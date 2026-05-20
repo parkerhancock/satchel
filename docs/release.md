@@ -16,6 +16,7 @@ Satchel publishes from GitHub releases using trusted publishing to PyPI.
 uv sync
 uv run ruff check .
 uv run pytest
+uv run satchel check . --release
 uv run satchel check . --host
 uv run satchel smoke . --host
 ```

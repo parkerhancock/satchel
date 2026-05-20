@@ -15,6 +15,15 @@ def structural_diagnostics(root: Path, data: ManifestData) -> list[Diagnostic]:
     return diagnostics
 
 
+def marketplace_diagnostics(
+    root: Path, data: ManifestData, *, release: bool = False
+) -> list[Diagnostic]:
+    diagnostics: list[Diagnostic] = []
+    for adapter in enabled_adapters(data):
+        diagnostics.extend(adapter.marketplace_diagnostics(root, data, release=release))
+    return diagnostics
+
+
 def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
     enabled = {adapter.name for adapter in enabled_adapters(data)}

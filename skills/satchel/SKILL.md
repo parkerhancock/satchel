@@ -49,8 +49,14 @@ environment requires network access.
 - Use `satchel report <package-root>` to explain portability status.
 - Use `--host` only when host CLIs are installed and non-mutating validation is
   appropriate for the current environment.
+- For installable Claude/Codex/Copilot plugin releases, configure remote
+  marketplace sources and run `satchel check <package-root> --release --host`.
+- Do not hand-edit generated marketplace JSON. Change `satchel.yaml`, then run
+  `satchel generate <package-root>`.
 
 ## References
 
 - Read `references/manifest.md` when changing `satchel.yaml` fields.
 - Read `references/workflows.md` when adding a new dual-target plugin package.
+- Read `../../docs/marketplaces.md` when making a package installable through
+  Claude, Codex, or Copilot marketplace flows.

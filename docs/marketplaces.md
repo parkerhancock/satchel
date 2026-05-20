@@ -1,0 +1,99 @@
+# Marketplaces
+
+Satchel treats marketplace files as host-specific catalogs, not as the neutral
+source of truth. The neutral package source is still `satchel.yaml`, `skills/`,
+and shared component files.
+
+## Manifest vs Marketplace
+
+| Layer | Purpose | Examples |
+| --- | --- | --- |
+| Plugin manifest | Describes the plugin package. | `.codex-plugin/plugin.json`, `.claude-plugin/plugin.json` |
+| Marketplace catalog | Tells a host how to discover or install one or more plugins. | `.agents/plugins/marketplace.json`, `.claude-plugin/marketplace.json` |
+
+Generated marketplace files should be treated as build outputs. Edit
+`satchel.yaml`, then run `satchel generate`.
+
+## Local vs Remote Sources
+
+A local source is useful during development but is not release installable from
+another machine.
+
+Examples of local-only sources:
+
+```yaml
+targets:
+  claude:
+    marketplace:
+      source: ./
+
+  codex:
+    marketplace:
+      source:
+        source: local
+        path: ./
+```
+
+Examples of remote-ready sources:
+
+```yaml
+targets:
+  claude:
+    marketplace:
+      source:
+        source: github
+        repo: SanctionedCodeList/mcp-code-run
+        ref: main
+
+  codex:
+    marketplace:
+      source:
+        source: url
+        url: https://github.com/SanctionedCodeList/mcp-code-run.git
+        ref: main
+```
+
+Run `satchel check --release` before publishing. It fails if enabled
+marketplace-capable targets do not have remote marketplace sources.
+
+## Claude And Codex Workflow
+
+For a package like `mcp-code-run`:
+
+1. Configure remote marketplace sources in `satchel.yaml`.
+2. Run:
+
+   ```bash
+   satchel generate .
+   satchel check . --release --host
+   claude plugin validate .
+   ```
+
+3. Commit and push the plugin repository.
+4. Test Claude install:
+
+   ```bash
+   claude plugin marketplace add SanctionedCodeList/mcp-code-run
+   claude plugin install mcp-code-run@mcp-code-run-marketplace
+   ```
+
+5. Test Codex install:
+
+   ```bash
+   codex plugin marketplace add SanctionedCodeList/mcp-code-run
+   ```
+
+   Complete the install through the Codex plugin UI if the host requires an
+   interactive step.
+
+## Current Installability Rules
+
+- `remote-ready`: marketplace source points at a GitHub repo, Git URL, or HTTP
+  URL.
+- `local-only`: marketplace source is `./`, a local path, or a local source
+  object.
+- `not declared`: the target has no marketplace block.
+- `unsupported`: the target has no known marketplace flow.
+
+`satchel report` prints this status for every target.
+

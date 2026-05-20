@@ -49,6 +49,10 @@ targets:
     manifest: ./.codex-plugin/plugin.json
     marketplace:
       path: ./.agents/plugins/marketplace.json
+      source:
+        source: url
+        url: https://github.com/example/my-plugin.git
+        ref: main
     interface:
       displayName: My Plugin
       shortDescription: Shared agent extension.
@@ -67,6 +71,10 @@ targets:
     displayName: My Plugin
     marketplace:
       path: ./.claude-plugin/marketplace.json
+      source:
+        source: github
+        repo: example/my-plugin
+        ref: main
 ```
 
 ### GitHub Copilot
@@ -79,6 +87,10 @@ targets:
     rootManifest: ./plugin.json
     marketplace:
       path: ./.github/plugin/marketplace.json
+      source:
+        type: github
+        repo: example/my-plugin
+        ref: main
 ```
 
 ### Antigravity
@@ -94,3 +106,4 @@ targets:
 Antigravity support is experimental because install and marketplace behavior
 still depends on host-side tooling.
 
+See `marketplaces.md` for local-only and remote-ready marketplace source rules.

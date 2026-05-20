@@ -12,6 +12,7 @@ class TargetAdapter(Protocol):
     name: str
     enabled_by_default: bool
     default_manifest_path: str | None
+    supports_marketplace: bool
 
     def enabled(self, data: ManifestData) -> bool: ...
 
@@ -23,11 +24,18 @@ class TargetAdapter(Protocol):
 
     def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]: ...
 
+    def marketplace_diagnostics(
+        self, root: Path, data: ManifestData, *, release: bool = False
+    ) -> list[Diagnostic]: ...
+
+    def marketplace_installability(self, data: ManifestData) -> str: ...
+
 
 class BaseTargetAdapter:
     name = ""
     enabled_by_default = False
     default_manifest_path: str | None = None
+    supports_marketplace = True
 
     def enabled(self, data: ManifestData) -> bool:
         targets = data.get("targets", {})
@@ -122,6 +130,74 @@ class BaseTargetAdapter:
 
     def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]:
         return []
+
+    def marketplace_diagnostics(
+        self, root: Path, data: ManifestData, *, release: bool = False
+    ) -> list[Diagnostic]:
+        if not self.enabled(data) or not self.supports_marketplace:
+            return []
+
+        target = get_target(data, self.name)
+        marketplace = target.get("marketplace")
+        if marketplace is None:
+            if not release:
+                return []
+            return [
+                Diagnostic(
+                    "error",
+                    f"{self.name} release installs require targets.{self.name}.marketplace",
+                    "satchel.yaml",
+                    code="SATCHEL_MARKETPLACE_MISSING",
+                    target=self.name,
+                )
+            ]
+        if not isinstance(marketplace, dict):
+            return []
+
+        source_declared = "source" in marketplace
+        source = marketplace.get("source")
+        if _marketplace_source_is_remote(source):
+            return []
+        if not source_declared and not release:
+            return []
+
+        severity = "error" if release else "warning"
+        message = (
+            f"{self.name} marketplace source is local-only; use a remote GitHub "
+            "or URL source for installable releases"
+        )
+        if not source_declared:
+            message = (
+                f"{self.name} marketplace source is missing; release installs need "
+                "a remote source"
+            )
+        code = (
+            "SATCHEL_MARKETPLACE_SOURCE_MISSING"
+            if not source_declared
+            else "SATCHEL_MARKETPLACE_LOCAL_SOURCE"
+        )
+        return [
+            Diagnostic(
+                severity,
+                message,
+                "satchel.yaml",
+                code=code,
+                target=self.name,
+            )
+        ]
+
+    def marketplace_installability(self, data: ManifestData) -> str:
+        if not self.enabled(data):
+            return "disabled"
+        if not self.supports_marketplace:
+            return "unsupported"
+        target = get_target(data, self.name)
+        marketplace = target.get("marketplace")
+        if not isinstance(marketplace, dict):
+            return "not declared"
+        if _marketplace_source_is_remote(marketplace.get("source")):
+            return "remote-ready"
+        return "local-only"
 
     def manifest_path(self, root: Path, data: ManifestData) -> Path | None:
         if self.default_manifest_path is None:
@@ -315,3 +391,32 @@ def validate_relative_reference(
         target=target,
         component=field,
     )
+
+
+def _marketplace_source_is_remote(source: Any) -> bool:
+    if isinstance(source, str):
+        return _remote_string(source)
+    if not isinstance(source, dict):
+        return False
+
+    kind = source.get("source") or source.get("type")
+    if isinstance(kind, str) and kind.lower() == "local":
+        return False
+
+    for key in ("url", "git", "repositoryUrl"):
+        value = source.get(key)
+        if isinstance(value, str) and _remote_string(value):
+            return True
+
+    repo = source.get("repo") or source.get("repository")
+    if isinstance(repo, str) and "/" in repo and not repo.startswith((".", "/")):
+        return True
+
+    return False
+
+
+def _remote_string(value: str) -> bool:
+    stripped = value.strip()
+    if not stripped or stripped in {".", "./"}:
+        return False
+    return stripped.startswith(("http://", "https://", "git@", "ssh://", "git+"))

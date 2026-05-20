@@ -37,6 +37,9 @@ integrations.
 | `SATCHEL_TARGET_FIELD_TYPE` | A target field has the wrong type. | Use the documented field shape for that target. |
 | `SATCHEL_TARGET_UNKNOWN` | A target has no adapter. | Remove it or install/add an adapter that supports it. |
 | `SATCHEL_TARGET_EXPERIMENTAL_UNMARKED` | Experimental target is enabled without `experimental: true`. | Mark it experimental or disable it. |
+| `SATCHEL_MARKETPLACE_MISSING` | `satchel check --release` found an enabled target with no marketplace block. | Add `targets.<target>.marketplace` or disable the target. |
+| `SATCHEL_MARKETPLACE_SOURCE_MISSING` | `satchel check --release` found a marketplace without a source. | Add a remote marketplace source. |
+| `SATCHEL_MARKETPLACE_LOCAL_SOURCE` | Marketplace source is local-only. | Use a remote GitHub repo, Git URL, or HTTP URL before release. |
 | `SATCHEL_PATH_TYPE` | A path field is not a string. | Use a relative path string. |
 | `SATCHEL_PATH_INVALID` | A target path is absolute or escapes the package root. | Use a relative path inside the package. |
 | `SATCHEL_SKILLS_EMPTY` | The skills directory has no skill folders. | Add `skills/<name>/SKILL.md` or remove the component. |
@@ -53,4 +56,3 @@ integrations.
 | `SATCHEL_HOST_VALIDATOR_UNAVAILABLE` | No non-mutating validator is known for the host. | Rely on structural checks until host support lands. |
 | `SATCHEL_HOST_VALIDATOR_TIMEOUT` | A host validator timed out. | Retry or raise `--host-timeout`. |
 | `SATCHEL_HOST_VALIDATOR_FAILED` | A host validator returned a failure. | Read the validator output and fix the generated host files. |
-
