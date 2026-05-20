@@ -41,6 +41,9 @@ jobs:
           gh label create standards-watch \
             --color C2E0C6 \
             --description "Upstream plugin standard changes" || true
+          gh label create "standards:generate-pr" \
+            --color F9D0C4 \
+            --description "Ask Claude to draft a standards-sync PR" || true
 
           body="$(mktemp)"
           {
@@ -49,6 +52,7 @@ jobs:
             echo "Run: $RUN_URL"
             echo
             echo "Review the changed sources, update adapters or docs if needed, then refresh committed snapshots."
+            echo "After reviewing the issue, add the \`standards:generate-pr\` label to ask Claude to draft a PR."
             echo
             echo '```json'
             cat standards-report.json

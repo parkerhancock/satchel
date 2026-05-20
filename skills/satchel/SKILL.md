@@ -71,6 +71,8 @@ environment requires network access.
   target-specific ZIP archive from a clean generated copy.
 - Use `satchel standards check <package-root>` to compare upstream host docs
   with committed standards snapshots.
+- When a `standards-watch` issue needs implementation help, add the
+  `standards:generate-pr` label to trigger the gated Claude PR workflow.
 - Do not hand-edit generated marketplace JSON. Change `satchel.yaml`, then run
   `satchel generate <package-root>`.
 
@@ -85,4 +87,4 @@ environment requires network access.
 - Read `../../docs/marketplaces.md` when making a package installable through
   Claude, Codex, or Copilot marketplace flows.
 - Read `../../docs/standards-sync.md` when updating target adapters for
-  upstream host spec changes.
+  upstream host spec changes or using the gated Claude PR workflow.

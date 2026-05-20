@@ -49,6 +49,14 @@ Shared source components live under `components` in `satchel.yaml`.
 | `satchel report <path>` | Print target, marketplace, and component portability status. |
 | `satchel standards check <path>` | Compare upstream host standards sources with committed snapshots. |
 
+## Standards Automation
+
+The scheduled `Standards Watch` workflow opens or updates a `standards-watch`
+issue when upstream host docs drift from committed snapshots. After reviewing
+the issue, a maintainer can add `standards:generate-pr` to trigger the gated
+Claude Code workflow that refreshes snapshots, updates Satchel as needed, runs
+validation, and opens a PR for review.
+
 ## Marketplace Patch Mode
 
 Set `targets.<target>.marketplace.patch: true` to preserve host-owned metadata

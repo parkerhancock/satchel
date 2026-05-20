@@ -6,6 +6,8 @@ All notable changes to Satchel are tracked here.
 
 - Added `satchel standards check`, a standards source registry, baseline
   snapshots, and a scheduled Standards Watch workflow for upstream host docs.
+- Added a maintainer-gated Claude Code workflow that can draft PRs from
+  standards-watch issues.
 
 ## 0.2.0 - 2026-05-20
 
