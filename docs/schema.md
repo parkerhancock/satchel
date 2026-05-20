@@ -1,0 +1,96 @@
+# `satchel.yaml` Schema
+
+Satchel uses one YAML file as the source of truth for every generated target.
+The current schema identifier is `satchel/v0`.
+
+## Root Fields
+
+| Field | Required | Type | Purpose |
+| --- | --- | --- | --- |
+| `schema` | yes | string | Must be `satchel/v0`. |
+| `name` | yes | string | Lowercase kebab-case package name. |
+| `version` | yes | string | Package version copied to targets that support it. |
+| `description` | yes | string | Short package description. |
+| `author` | no | string or object | Author metadata copied where supported. |
+| `homepage` | no | string | Project homepage. |
+| `repository` | no | string | Source repository URL. |
+| `license` | no | string | Package license identifier. |
+| `keywords` | no | array | Search keywords copied where supported. |
+
+## Components
+
+Each component is declared as `{ path: ./relative/path }` or, for simple cases,
+as a direct string path. Paths must stay inside the package root.
+
+| Component | Expected Path | Portability |
+| --- | --- | --- |
+| `skills` | directory | Native in Codex, Claude, Copilot; copied for Antigravity. |
+| `mcp` | JSON file | Emitted as `mcpServers` or copied to `mcp_config.json`. |
+| `hooks` | JSON file | Native or approximate depending on host event model. |
+| `agents` | directory | Native in Claude/Copilot; copied for Antigravity. |
+| `commands` | directory | Native in Claude/Copilot. |
+| `lsp` | JSON file | Emitted for Copilot as `lspServers`. |
+| `rules` | directory | Copied for Antigravity. |
+| `apps` | JSON file | Emitted for Codex as `apps`. |
+
+Every skill directory must contain `SKILL.md` with `name` and `description`
+frontmatter.
+
+## Targets
+
+Targets live under `targets.<name>`. Set `enabled: false` to disable a target.
+
+### Codex
+
+```yaml
+targets:
+  codex:
+    enabled: true
+    manifest: ./.codex-plugin/plugin.json
+    marketplace:
+      path: ./.agents/plugins/marketplace.json
+    interface:
+      displayName: My Plugin
+      shortDescription: Shared agent extension.
+      category: Productivity
+      capabilities:
+        - Read
+```
+
+### Claude
+
+```yaml
+targets:
+  claude:
+    enabled: true
+    manifest: ./.claude-plugin/plugin.json
+    displayName: My Plugin
+    marketplace:
+      path: ./.claude-plugin/marketplace.json
+```
+
+### GitHub Copilot
+
+```yaml
+targets:
+  copilot:
+    enabled: true
+    manifest: ./.github/plugin/plugin.json
+    rootManifest: ./plugin.json
+    marketplace:
+      path: ./.github/plugin/marketplace.json
+```
+
+### Antigravity
+
+```yaml
+targets:
+  antigravity:
+    enabled: true
+    experimental: true
+    output: ./.agents/plugins/my-plugin
+```
+
+Antigravity support is experimental because install and marketplace behavior
+still depends on host-side tooling.
+

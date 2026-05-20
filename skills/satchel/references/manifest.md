@@ -1,33 +1,27 @@
-# Satchel Manifest
+# Satchel Manifest Reference
 
-`satchel.yaml` is the source of truth for generated plugin files.
+Use `satchel.yaml` as the package source of truth. The schema is `satchel/v0`.
 
-## Required Fields
+Required root fields:
 
-- `schema`: currently `satchel/v0`.
-- `name`: kebab-case plugin name.
+- `name`: lowercase kebab-case package name.
 - `version`: package version.
-- `description`: shared package description.
+- `description`: short package description.
 
-## Components
+Common optional fields:
 
-```yaml
-components:
-  skills:
-    path: ./skills
-  mcp:
-    path: ./.mcp.json
-  hooks:
-    path: ./hooks/hooks.json
-  agents:
-    path: ./agents
-  rules:
-    path: ./rules
-```
+- `author`
+- `homepage`
+- `repository`
+- `license`
+- `keywords`
 
-Component paths must stay inside the package root.
+Components are declared under `components` and must point to relative paths
+inside the package root. Supported components are `skills`, `mcp`, `hooks`,
+`agents`, `commands`, `lsp`, `rules`, and `apps`.
 
-## Targets
+Targets live under `targets`. The current adapters are `codex`, `claude`,
+`copilot`, and experimental `antigravity`.
 
 Codex output:
 
@@ -76,6 +70,8 @@ targets:
 ```
 
 Marketplace `source` values are target-specific. Codex, Claude, and Copilot use
-different source object conventions. Antigravity marketplace behavior is not
-enabled yet; use it as an experimental local package output until host
-validation is wired in.
+different source object conventions. Keep Antigravity marked experimental until
+the generated package has been tested against the current host.
+
+Prefer `docs/schema.md` for the complete human-readable schema and
+`schemas/satchel.schema.json` for editor integration.

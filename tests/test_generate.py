@@ -134,6 +134,24 @@ def test_satchel_package_generated_outputs_are_fresh() -> None:
     assert stale_outputs(build_outputs(root, data)) == []
 
 
+def test_committed_examples_generated_outputs_are_fresh() -> None:
+    examples_root = Path(__file__).resolve().parents[1] / "examples"
+    package_root = examples_root / "release-auditor"
+
+    root, data = load_manifest(package_root)
+    diagnostics = validate_manifest(root, data)
+    assert [d for d in diagnostics if d.severity == "error"] == []
+    assert stale_outputs(build_outputs(root, data)) == []
+
+
+def test_json_schema_is_valid_json() -> None:
+    package_root = Path(__file__).resolve().parents[1]
+    schema = json.loads((package_root / "schemas/satchel.schema.json").read_text())
+
+    assert schema["title"] == "Satchel Manifest"
+    assert schema["properties"]["schema"]["const"] == "satchel/v0"
+
+
 def _write_package(
     root: Path,
     *,

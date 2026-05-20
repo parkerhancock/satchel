@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from satchel.core import GeneratedFile, ManifestData, PortabilityFinding
+from satchel.core import Diagnostic, GeneratedFile, ManifestData, PortabilityFinding
 from satchel.manifest import get_target
 from satchel.targets.base import (
     BaseTargetAdapter,
@@ -11,8 +11,10 @@ from satchel.targets.base import (
     format_json,
     marketplace_config,
     owner,
+    require_fields,
     skill_marketplace_paths,
     title_from_name,
+    validate_relative_reference,
 )
 
 
@@ -55,6 +57,28 @@ class ClaudeAdapter(BaseTargetAdapter):
                 ]
             )
         return findings
+
+    def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]:
+        if not self.enabled(data):
+            return []
+        path = self.manifest_path(root, data) or root / ".claude-plugin/plugin.json"
+        manifest = _manifest(root, data)
+        diagnostics = require_fields(
+            manifest,
+            ("name", "version", "description"),
+            target="claude",
+            path=path,
+        )
+        if "skills" in manifest:
+            diagnostic = validate_relative_reference(
+                manifest["skills"],
+                target="claude",
+                field="skills",
+                path=path,
+            )
+            if diagnostic:
+                diagnostics.append(diagnostic)
+        return diagnostics
 
 
 def _manifest(root: Path, data: ManifestData) -> dict[str, Any]:

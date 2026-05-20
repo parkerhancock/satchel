@@ -12,6 +12,8 @@ from satchel.targets.base import (
     format_json,
     marketplace_config,
     owner,
+    require_fields,
+    validate_relative_reference,
 )
 
 
@@ -82,6 +84,24 @@ class CopilotAdapter(BaseTargetAdapter):
                 ]
             )
         return findings
+
+    def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]:
+        if not self.enabled(data):
+            return []
+        path = self.manifest_path(root, data) or root / ".github/plugin/plugin.json"
+        manifest = _manifest(root, data)
+        diagnostics = require_fields(manifest, ("name",), target="copilot", path=path)
+        for field in ("skills", "agents", "commands", "hooks", "mcpServers", "lspServers"):
+            if field in manifest:
+                diagnostic = validate_relative_reference(
+                    manifest[field],
+                    target="copilot",
+                    field=field,
+                    path=path,
+                )
+                if diagnostic:
+                    diagnostics.append(diagnostic)
+        return diagnostics
 
 
 def _root_manifest_path(root: Path, data: ManifestData) -> Path | None:

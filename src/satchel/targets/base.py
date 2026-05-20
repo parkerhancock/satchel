@@ -21,6 +21,8 @@ class TargetAdapter(Protocol):
 
     def report(self, root: Path, data: ManifestData) -> list[PortabilityFinding]: ...
 
+    def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]: ...
+
 
 class BaseTargetAdapter:
     name = ""
@@ -115,6 +117,9 @@ class BaseTargetAdapter:
                 manifest_path.relative_to(root).as_posix(),
             )
         ]
+
+    def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]:
+        return []
 
     def manifest_path(self, root: Path, data: ManifestData) -> Path | None:
         if self.default_manifest_path is None:
@@ -249,3 +254,30 @@ def json_component_content(root: Path, data: ManifestData, component: str) -> st
 
 def format_json(data: dict[str, Any]) -> str:
     return json.dumps(data, indent=2, ensure_ascii=True) + "\n"
+
+
+def require_fields(
+    document: dict[str, Any], fields: tuple[str, ...], *, target: str, path: Path
+) -> list[Diagnostic]:
+    diagnostics: list[Diagnostic] = []
+    for field in fields:
+        value = document.get(field)
+        if not isinstance(value, str) or not value.strip():
+            diagnostics.append(
+                Diagnostic(
+                    "error",
+                    f"{target} output missing required field {field!r}",
+                    str(path),
+                )
+            )
+    return diagnostics
+
+
+def validate_relative_reference(
+    value: Any, *, target: str, field: str, path: Path
+) -> Diagnostic | None:
+    if not isinstance(value, str):
+        return Diagnostic("error", f"{target} {field} must be a path string", str(path))
+    if value.startswith("./"):
+        return None
+    return Diagnostic("warning", f"{target} {field} should start with './'", str(path))

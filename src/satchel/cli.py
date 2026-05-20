@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 from satchel.core import Diagnostic, SatchelError
 from satchel.generate import build_outputs, portability_report, stale_outputs, write_outputs
 from satchel.manifest import NAME_RE, load_manifest, raise_for_errors, validate_manifest
+from satchel.validate import host_diagnostics, structural_diagnostics
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,7 +40,33 @@ def _build_parser() -> argparse.ArgumentParser:
 
     check = subparsers.add_parser("check", help="validate source and generated manifests")
     check.add_argument("path", nargs="?", default=".", help="package directory")
+    check.add_argument(
+        "--host",
+        action="store_true",
+        help="run non-mutating host validators when available",
+    )
+    check.add_argument(
+        "--host-timeout",
+        type=int,
+        default=30,
+        help="seconds to wait for each host validator",
+    )
     check.set_defaults(func=_cmd_check)
+
+    smoke = subparsers.add_parser("smoke", help="regenerate and validate a clean package copy")
+    smoke.add_argument("path", nargs="?", default=".", help="package directory")
+    smoke.add_argument(
+        "--host",
+        action="store_true",
+        help="run non-mutating host validators when available",
+    )
+    smoke.add_argument(
+        "--host-timeout",
+        type=int,
+        default=30,
+        help="seconds to wait for each host validator",
+    )
+    smoke.set_defaults(func=_cmd_smoke)
 
     report = subparsers.add_parser("report", help="show a portability report")
     report.add_argument("path", nargs="?", default=".", help="package directory")
@@ -83,12 +112,39 @@ def _cmd_generate(args: argparse.Namespace) -> int:
 def _cmd_check(args: argparse.Namespace) -> int:
     root, data = load_manifest(args.path)
     diagnostics = validate_manifest(root, data)
-    if not any(diagnostic.severity == "error" for diagnostic in diagnostics):
+    if not _has_errors(diagnostics):
         diagnostics.extend(stale_outputs(build_outputs(root, data)))
+        diagnostics.extend(structural_diagnostics(root, data))
+        if args.host and not _has_errors(diagnostics):
+            diagnostics.extend(host_diagnostics(root, data, timeout=args.host_timeout))
     _print_diagnostics(diagnostics)
-    if any(diagnostic.severity == "error" for diagnostic in diagnostics):
+    if _has_errors(diagnostics):
         return 1
     print("satchel check passed")
+    return 0
+
+
+def _cmd_smoke(args: argparse.Namespace) -> int:
+    source_root, _ = load_manifest(args.path)
+    with tempfile.TemporaryDirectory(prefix="satchel-smoke-") as tempdir:
+        smoke_root = Path(tempdir) / source_root.name
+        _copy_package(source_root, smoke_root)
+
+        root, data = load_manifest(smoke_root)
+        diagnostics = validate_manifest(root, data)
+        if not _has_errors(diagnostics):
+            outputs = build_outputs(root, data)
+            write_outputs(outputs)
+            diagnostics.extend(stale_outputs(outputs))
+            diagnostics.extend(structural_diagnostics(root, data))
+            if args.host and not _has_errors(diagnostics):
+                diagnostics.extend(host_diagnostics(root, data, timeout=args.host_timeout))
+
+        _print_diagnostics(diagnostics)
+        if _has_errors(diagnostics):
+            return 1
+
+    print("satchel smoke passed")
     return 0
 
 
@@ -104,6 +160,22 @@ def _cmd_report(args: argparse.Namespace) -> int:
 def _print_diagnostics(diagnostics: list[Diagnostic]) -> None:
     for diagnostic in diagnostics:
         print(diagnostic.format(), file=sys.stderr)
+
+
+def _has_errors(diagnostics: list[Diagnostic]) -> bool:
+    return any(diagnostic.severity == "error" for diagnostic in diagnostics)
+
+
+def _copy_package(source: Path, destination: Path) -> None:
+    ignore = shutil.ignore_patterns(
+        ".git",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "__pycache__",
+        "*.pyc",
+    )
+    shutil.copytree(source, destination, symlinks=False, ignore=ignore)
 
 
 def _write_starter_file(path: Path, content: str, *, force: bool) -> None:

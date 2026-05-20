@@ -9,9 +9,25 @@ authors = [
 license = "MIT"
 requires-python = ">=3.11"
 keywords = ["agents", "plugins", "codex", "claude", "copilot", "antigravity", "skills", "mcp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Build Tools",
+]
 dependencies = [
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/parkerhancock/satchel"
+Repository = "https://github.com/parkerhancock/satchel"
+Issues = "https://github.com/parkerhancock/satchel/issues"
+Documentation = "https://github.com/parkerhancock/satchel#readme"
 
 [project.scripts]
 satchel = "satchel.cli:main"

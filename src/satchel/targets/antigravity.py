@@ -103,6 +103,32 @@ class AntigravityAdapter(BaseTargetAdapter):
             ),
         ]
 
+    def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]:
+        if not self.enabled(data):
+            return []
+        target = get_target(data, "antigravity")
+        diagnostics: list[Diagnostic] = []
+        if target.get("experimental") is not True:
+            diagnostics.append(
+                Diagnostic(
+                    "warning",
+                    "antigravity target should be marked experimental: true",
+                    "satchel.yaml",
+                )
+            )
+        output_root = _output_root(root, data)
+        try:
+            output_root.relative_to(root / ".agents/plugins")
+        except ValueError:
+            diagnostics.append(
+                Diagnostic(
+                    "warning",
+                    "antigravity output is usually expected under ./.agents/plugins/",
+                    str(output_root),
+                )
+            )
+        return diagnostics
+
 
 def _output_root(root: Path, data: ManifestData) -> Path:
     target = get_target(data, "antigravity")

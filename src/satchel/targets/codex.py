@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from satchel.core import GeneratedFile, ManifestData, PortabilityFinding
+from satchel.core import Diagnostic, GeneratedFile, ManifestData, PortabilityFinding
 from satchel.manifest import get_target
 from satchel.targets.base import (
     BaseTargetAdapter,
@@ -11,7 +11,9 @@ from satchel.targets.base import (
     component_json_path,
     format_json,
     marketplace_config,
+    require_fields,
     title_from_name,
+    validate_relative_reference,
 )
 
 
@@ -58,6 +60,31 @@ class CodexAdapter(BaseTargetAdapter):
                 ]
             )
         return findings
+
+    def validate_outputs(self, root: Path, data: ManifestData) -> list[Diagnostic]:
+        if not self.enabled(data):
+            return []
+        path = self.manifest_path(root, data) or root / ".codex-plugin/plugin.json"
+        manifest = _manifest(root, data)
+        diagnostics = require_fields(
+            manifest,
+            ("name", "version", "description"),
+            target="codex",
+            path=path,
+        )
+        for field in ("skills", "mcpServers", "apps", "hooks"):
+            if field in manifest:
+                diagnostic = validate_relative_reference(
+                    manifest[field],
+                    target="codex",
+                    field=field,
+                    path=path,
+                )
+                if diagnostic:
+                    diagnostics.append(diagnostic)
+        if "interface" in manifest and not isinstance(manifest["interface"], dict):
+            diagnostics.append(Diagnostic("error", "codex interface must be an object", str(path)))
+        return diagnostics
 
 
 def _manifest(root: Path, data: ManifestData) -> dict[str, Any]:

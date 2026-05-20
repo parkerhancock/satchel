@@ -1,0 +1,54 @@
+# Smoke Tests
+
+Satchel has two levels of release checks.
+
+## Local Structural Smoke
+
+`satchel smoke <path>` copies a package to a temporary directory, regenerates
+all enabled outputs, and validates the generated copy. It does not mutate the
+source package.
+
+```bash
+uv run satchel smoke .
+```
+
+Run all fixture smoke tests through pytest:
+
+```bash
+uv run pytest
+```
+
+## Host-Aware Smoke
+
+Add `--host` to run non-mutating host validators where Satchel knows one:
+
+```bash
+uv run satchel check . --host
+uv run satchel smoke . --host
+```
+
+| Target | Automated Host Check |
+| --- | --- |
+| Claude | Runs `claude plugin validate <package>` when `claude` is installed. |
+| Codex | Uses structural checks; no non-mutating CLI validator is exposed. |
+| GitHub Copilot | Uses structural checks until a stable validator is available. |
+| Antigravity | Uses structural checks while the target remains experimental. |
+
+Warnings from unavailable host validators do not fail the build. Host validator
+errors do fail the build.
+
+## Manual Release Smoke
+
+For a tagged release, test clean installs from the published repository:
+
+```bash
+claude plugin marketplace add parkerhancock/satchel
+claude plugin install satchel@satchel-marketplace
+codex plugin marketplace add parkerhancock/satchel
+copilot plugin marketplace add parkerhancock/satchel
+copilot plugin install satchel@satchel-marketplace
+```
+
+Only run Antigravity install testing against a known current Antigravity CLI or
+IDE build because the adapter is still marked experimental.
+

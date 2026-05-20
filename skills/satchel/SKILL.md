@@ -15,7 +15,8 @@ Antigravity plugin files.
 2. Edit `satchel.yaml`, `skills/`, and shared resources as the source of truth.
 3. Run `satchel generate <package-root>` after source changes.
 4. Run `satchel check <package-root>` before committing.
-5. Treat generated `.codex-plugin/`, `.claude-plugin/`, `.github/plugin/`,
+5. Run `satchel smoke <package-root>` before release or after target changes.
+6. Treat generated `.codex-plugin/`, `.claude-plugin/`, `.github/plugin/`,
    `.agents/plugins/`, and marketplace files as build outputs.
 
 ## Command Selection
@@ -25,9 +26,11 @@ Use the command that fits the current environment:
 ```bash
 # Inside the Satchel repository
 uv run satchel check .
+uv run satchel smoke .
 
 # If Satchel is installed on PATH
 satchel check .
+satchel smoke .
 
 # For one-off use from source
 uvx --from git+https://github.com/parkerhancock/satchel satchel check .
@@ -44,6 +47,8 @@ environment requires network access.
 - Put host-specific presentation metadata under `targets.codex` or
   host-specific target mappings.
 - Use `satchel report <package-root>` to explain portability status.
+- Use `--host` only when host CLIs are installed and non-mutating validation is
+  appropriate for the current environment.
 
 ## References
 

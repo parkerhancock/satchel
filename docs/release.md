@@ -1,0 +1,48 @@
+# Release Process
+
+Satchel publishes from GitHub releases using trusted publishing to PyPI.
+
+## One-Time Setup
+
+1. Create the PyPI project named `satchel`.
+2. Configure PyPI trusted publishing for this GitHub repository and the
+   `publish.yml` workflow.
+3. Confirm the GitHub repository has Actions enabled.
+
+## Preflight
+
+```bash
+uv sync
+uv run ruff check .
+uv run pytest
+uv run satchel check . --host
+uv run satchel smoke . --host
+```
+
+Review the generated root outputs:
+
+```bash
+uv run satchel generate .
+git diff -- .codex-plugin .claude-plugin .github/plugin .agents/plugins
+```
+
+## Tag and Publish
+
+Update `pyproject.toml` and `satchel.yaml` to the same version, then create a
+GitHub release. The `publish.yml` workflow builds the package and publishes it
+to PyPI.
+
+After publish, verify installation:
+
+```bash
+uv tool install satchel
+satchel --help
+```
+
+or:
+
+```bash
+pipx install satchel
+satchel --help
+```
+

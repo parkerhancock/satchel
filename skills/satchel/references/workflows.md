@@ -1,6 +1,6 @@
 # Satchel Workflows
 
-## Add Satchel To A Plugin Repo
+## Add Satchel to a Plugin Repo
 
 1. Create `satchel.yaml`.
 2. Put shared skills under `skills/<name>/SKILL.md`.
@@ -8,9 +8,36 @@
    the package should support.
 4. Run `satchel generate .`.
 5. Run `satchel check .`.
-6. Validate with host tools when available.
+6. Run `satchel smoke .` for release-sensitive changes.
 
-## Make A Repo Recursive
+## Create a Package
+
+```bash
+satchel init my-plugin
+satchel generate my-plugin
+satchel check my-plugin
+satchel smoke my-plugin
+```
+
+## Update an Existing Package
+
+1. Edit `satchel.yaml`, `skills/`, or shared component files.
+2. Run `satchel generate <package-root>`.
+3. Run `satchel check <package-root>`.
+4. Run `satchel smoke <package-root>` when the change affects targets,
+   components, or release behavior.
+
+## Release Validation
+
+```bash
+satchel check . --host
+satchel smoke . --host
+```
+
+`--host` runs non-mutating host validators where Satchel knows one. Targets
+without a known non-mutating validator use structural checks and emit warnings.
+
+## Make a Repo Recursive
 
 For a repo that is itself a plugin:
 
@@ -19,11 +46,14 @@ For a repo that is itself a plugin:
 3. Configure generated manifests and marketplace paths.
 4. Generate outputs with `satchel generate .`.
 5. Add a regression test that `stale_outputs(build_outputs(...))` is empty.
+6. Validate with `satchel check . --host` and `satchel smoke . --host` when
+   host CLIs are available.
 
 ## Before Release
 
 - Run lint and tests.
 - Run `satchel check .`.
+- Run `satchel smoke .`.
 - Run `claude plugin validate .` when Claude Code is installed.
 - Confirm the Codex marketplace path and source type match the intended install
   flow.

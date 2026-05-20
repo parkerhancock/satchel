@@ -16,13 +16,13 @@
   <a href="#quick-start">Quick Start</a> |
   <a href="#features">Features</a> |
   <a href="#usage">Usage</a> |
-  <a href="#launch-readiness">Launch Readiness</a>
+  <a href="#release-readiness">Release Readiness</a>
 </p>
 
-> Status: early alpha. Satchel can generate and check Codex, Claude, and
-> GitHub Copilot plugin manifests and marketplace files today. Antigravity
-> output is available as an experimental target. Host install smoke tests and
-> release packaging are still needed before public launch.
+> Status: public alpha candidate. Satchel can generate and check Codex,
+> Claude, and GitHub Copilot plugin manifests and marketplace files today.
+> Antigravity output is available as an experimental target while its host
+> install flow stabilizes.
 
 ## Why Satchel
 
@@ -43,6 +43,7 @@ cd satchel
 uv run satchel init my-plugin
 uv run satchel generate my-plugin
 uv run satchel check my-plugin
+uv run satchel smoke my-plugin
 ```
 
 The generated files live at:
@@ -86,8 +87,8 @@ copilot plugin install satchel@satchel-marketplace
 ```
 
 Antigravity support is experimental. The adapter can generate a local package
-layout, but the install and validation flow still needs testing against the
-current Antigravity CLI or IDE before it should be treated as release-ready.
+layout under `.agents/plugins/`, but install and marketplace behavior should be
+verified against the current Antigravity CLI or IDE before relying on it.
 
 ## Features
 
@@ -96,8 +97,11 @@ current Antigravity CLI or IDE before it should be treated as release-ready.
 | **Neutral manifest** | Reads `satchel.yaml` as the package source of truth. |
 | **Target adapters** | Emits deterministic Codex, Claude, Copilot, and experimental Antigravity outputs through pluggable adapters. |
 | **Drift checks** | Fails when generated outputs are missing or stale. |
+| **Smoke tests** | Copies a package to a temporary directory, regenerates output, and validates the clean copy. |
+| **Host validation** | Runs non-mutating host validators where available, including `claude plugin validate`. |
 | **Path safety** | Rejects component and output paths that escape the package root. |
 | **Skill validation** | Checks each skill directory for `SKILL.md`, `name`, and `description`. |
+| **Fixture suite** | Exercises skills-only, MCP, target-rich, Antigravity, and unsupported-target packages. |
 | **Portability report** | Summarizes target support and shared components. |
 
 ## Usage
@@ -118,6 +122,18 @@ Check source validity and generated-file drift:
 
 ```bash
 uv run satchel check my-plugin
+```
+
+Run host-aware validation when the host CLIs are installed:
+
+```bash
+uv run satchel check my-plugin --host
+```
+
+Run a clean-copy smoke test:
+
+```bash
+uv run satchel smoke my-plugin
 ```
 
 Print a portability report:
@@ -194,46 +210,44 @@ instead.
 | `satchel init <path>` | Create a minimal package with `satchel.yaml` and one skill. |
 | `satchel generate <path>` | Generate enabled host manifests. |
 | `satchel check <path>` | Validate source and fail on stale generated files. |
+| `satchel check <path> --host` | Add non-mutating host validators when available. |
+| `satchel smoke <path>` | Validate a regenerated temporary copy without mutating the source tree. |
 | `satchel report <path>` | Print a simple portability report. |
 
-## Launch Readiness
+## Release Readiness
 
-Satchel should not be announced publicly until these are done:
+The repo now includes the release-readiness pieces needed for a public alpha:
 
-- **Install smoke tests**: test the generated Claude, Codex, Copilot, and
-  Antigravity marketplace or local-plugin flows in clean host environments.
-- **Host validation adapters**: expose `claude plugin validate` through
-  `satchel check` when available and add structural validators for generated
-  Codex, Copilot, and Antigravity packages.
-- **CI workflow**: add a GitHub Action that runs lint, tests, `satchel check`,
-  and optional host validators.
-- **Public packaging**: add release metadata, publish to PyPI, and document
-  `pipx install satchel` or `uv tool install satchel`.
-- **Project hygiene**: add `CONTRIBUTING.md`, issue templates, and a small
-  roadmap.
-- **Schema documentation**: document every `satchel.yaml` field, default, and
-  portability rule.
-- **Fixture suite**: add `skills-only`, `skills-and-mcp`, `claude-rich`,
-  `codex-rich`, `copilot-rich`, `antigravity-rich`, and `unsupported-mixed`
-  conformance fixtures.
-- **Security policy**: document that Satchel parses packages without executing
-  package code, define symlink behavior, and keep path traversal tests.
-- **Real demo**: ship one non-trivial dual-target plugin beyond Satchel itself.
+| Area | Status |
+| --- | --- |
+| Host validation | `satchel check --host` runs `claude plugin validate` when available and structural validators for generated Codex, Claude, Copilot, and Antigravity outputs. |
+| Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy. |
+| CI | `.github/workflows/ci.yml` runs lint, tests, `satchel check`, and `satchel smoke`. |
+| Packaging | `pyproject.toml` has public package metadata and `.github/workflows/publish.yml` supports trusted PyPI publishing from GitHub releases. |
+| Project hygiene | `CONTRIBUTING.md`, `SECURITY.md`, `ROADMAP.md`, and issue templates are present. |
+| Schema docs | `docs/schema.md` and `schemas/satchel.schema.json` document the manifest. |
+| Fixtures | `fixtures/` covers skills-only, skills-and-MCP, Claude-rich, Codex-rich, Copilot-rich, Antigravity-rich, and unsupported-target packages. |
+| Demo | `examples/release-auditor/` is a non-trivial generated multi-target plugin. |
 
-Good follow-up work after launch:
+Operational release steps are documented in `docs/release.md`: configure PyPI
+trusted publishing, cut a GitHub release, then verify `uv tool install satchel`
+or `pipx install satchel` after publishing.
+
+Good follow-up work after public alpha:
 
 - generated marketplace patch mode
 - `satchel pack --target codex|claude|copilot|antigravity`
 - `satchel smoke --target codex|claude|copilot|antigravity`
 - optional `plugin-scanner verify` integration
-- JSON Schema for `satchel.yaml`
-- generated docs for portability reports
+- generated docs from `schemas/satchel.schema.json`
 
 ## Development
 
 ```bash
 uv run ruff check .
 uv run pytest
+uv run satchel check .
+uv run satchel smoke .
 uv run satchel report examples/basic
 ```
 
