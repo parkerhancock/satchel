@@ -34,6 +34,8 @@ def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> li
                 "warning",
                 "codex has no non-mutating plugin validator; structural checks were used",
                 "codex",
+                code="SATCHEL_HOST_VALIDATOR_UNAVAILABLE",
+                target="codex",
             )
         )
 
@@ -45,6 +47,8 @@ def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> li
                     "copilot CLI is installed, but no non-mutating plugin validator is "
                     "documented; structural checks were used",
                     "copilot",
+                    code="SATCHEL_HOST_VALIDATOR_UNAVAILABLE",
+                    target="copilot",
                 )
             )
         else:
@@ -53,6 +57,8 @@ def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> li
                     "warning",
                     "copilot CLI not found; structural checks were used",
                     "copilot",
+                    code="SATCHEL_HOST_CLI_MISSING",
+                    target="copilot",
                 )
             )
 
@@ -63,6 +69,8 @@ def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> li
                     "warning",
                     "antigravity CLI found, but Satchel has no verified non-mutating validator yet",
                     "antigravity",
+                    code="SATCHEL_HOST_VALIDATOR_UNAVAILABLE",
+                    target="antigravity",
                 )
             )
         else:
@@ -71,6 +79,8 @@ def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> li
                     "warning",
                     "antigravity CLI not found; experimental structural checks were used",
                     "antigravity",
+                    code="SATCHEL_HOST_CLI_MISSING",
+                    target="antigravity",
                 )
             )
     return diagnostics
@@ -78,7 +88,15 @@ def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> li
 
 def _run_optional_validator(name: str, command: list[str], timeout: int) -> list[Diagnostic]:
     if not shutil.which(command[0]):
-        return [Diagnostic("warning", f"{name} validator not found; skipped", name)]
+        return [
+            Diagnostic(
+                "warning",
+                f"{name} validator not found; skipped",
+                name,
+                code="SATCHEL_HOST_CLI_MISSING",
+                target=name,
+            )
+        ]
     try:
         result = subprocess.run(
             command,
@@ -88,12 +106,28 @@ def _run_optional_validator(name: str, command: list[str], timeout: int) -> list
             check=False,
         )
     except subprocess.TimeoutExpired:
-        return [Diagnostic("error", f"{name} validator timed out after {timeout}s", name)]
+        return [
+            Diagnostic(
+                "error",
+                f"{name} validator timed out after {timeout}s",
+                name,
+                code="SATCHEL_HOST_VALIDATOR_TIMEOUT",
+                target=name,
+            )
+        ]
 
     output = "\n".join(part for part in (result.stdout.strip(), result.stderr.strip()) if part)
     if result.returncode != 0:
         message = f"{name} validator failed"
         if output:
             message = f"{message}: {output}"
-        return [Diagnostic("error", message, name)]
+        return [
+            Diagnostic(
+                "error",
+                message,
+                name,
+                code="SATCHEL_HOST_VALIDATOR_FAILED",
+                target=name,
+            )
+        ]
     return []

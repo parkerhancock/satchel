@@ -83,7 +83,16 @@ class CodexAdapter(BaseTargetAdapter):
                 if diagnostic:
                     diagnostics.append(diagnostic)
         if "interface" in manifest and not isinstance(manifest["interface"], dict):
-            diagnostics.append(Diagnostic("error", "codex interface must be an object", str(path)))
+            diagnostics.append(
+                Diagnostic(
+                    "error",
+                    "codex interface must be an object",
+                    str(path),
+                    code="SATCHEL_OUTPUT_FIELD_TYPE",
+                    target="codex",
+                    component="interface",
+                )
+            )
         return diagnostics
 
 

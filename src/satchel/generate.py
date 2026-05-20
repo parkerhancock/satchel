@@ -32,6 +32,8 @@ def stale_outputs(outputs: list[GeneratedFile]) -> list[Diagnostic]:
                     "error",
                     f"generated {output.target} output is missing",
                     str(output.path),
+                    code="SATCHEL_GENERATED_MISSING",
+                    target=output.target,
                 )
             )
             continue
@@ -46,6 +48,8 @@ def stale_outputs(outputs: list[GeneratedFile]) -> list[Diagnostic]:
                     "error",
                     f"generated {output.target} output is stale",
                     str(output.path),
+                    code="SATCHEL_GENERATED_STALE",
+                    target=output.target,
                 )
             )
     return diagnostics

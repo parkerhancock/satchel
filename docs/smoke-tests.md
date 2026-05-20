@@ -52,3 +52,14 @@ copilot plugin install satchel@satchel-marketplace
 Only run Antigravity install testing against a known current Antigravity CLI or
 IDE build because the adapter is still marked experimental.
 
+## Package Install Smoke
+
+After publishing to PyPI, run:
+
+```bash
+uvx --from satchel-agent satchel --help
+uvx --from git+https://github.com/parkerhancock/satchel@v0.1.0 satchel --help
+```
+
+The `release-smoke.yml` GitHub workflow runs both checks on demand for a
+specific version.

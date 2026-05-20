@@ -18,5 +18,5 @@ jobs:
       - run: uv run ruff check .
       - run: uv run pytest
       - run: uv run satchel check .
+      - run: uv run satchel check . --json
       - run: uv run satchel smoke .
-

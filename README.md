@@ -13,16 +13,22 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/parkerhancock/satchel/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/parkerhancock/satchel/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://pypi.org/project/satchel-agent/"><img alt="PyPI" src="https://img.shields.io/pypi/v/satchel-agent.svg" /></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
+</p>
+
+<p align="center">
   <a href="#quick-start">Quick Start</a> |
   <a href="#features">Features</a> |
   <a href="#usage">Usage</a> |
   <a href="#release-readiness">Release Readiness</a>
 </p>
 
-> Status: public alpha candidate. Satchel can generate and check Codex,
-> Claude, and GitHub Copilot plugin manifests and marketplace files today.
-> Antigravity output is available as an experimental target while its host
-> install flow stabilizes.
+> Status: public alpha. Satchel can generate and check Codex, Claude, and
+> GitHub Copilot plugin manifests and marketplace files today. Antigravity
+> output is available as an experimental target while its host install flow
+> stabilizes.
 
 ## Why Satchel
 
@@ -38,12 +44,10 @@ are stale.
 ## Quick Start
 
 ```bash
-git clone https://github.com/parkerhancock/satchel.git
-cd satchel
-uv run satchel init my-plugin
-uv run satchel generate my-plugin
-uv run satchel check my-plugin
-uv run satchel smoke my-plugin
+uvx --from satchel-agent satchel init my-plugin
+uvx --from satchel-agent satchel generate my-plugin
+uvx --from satchel-agent satchel check my-plugin
+uvx --from satchel-agent satchel smoke my-plugin
 ```
 
 The generated files live at:
@@ -106,6 +110,19 @@ verified against the current Antigravity CLI or IDE before relying on it.
 
 ## Usage
 
+Install from PyPI:
+
+```bash
+uv tool install satchel-agent
+satchel --version
+```
+
+For one-off use without installing:
+
+```bash
+uvx --from satchel-agent satchel --help
+```
+
 Create a package:
 
 ```bash
@@ -129,6 +146,14 @@ Run host-aware validation when the host CLIs are installed:
 ```bash
 uv run satchel check my-plugin --host
 ```
+
+Write machine-readable diagnostics:
+
+```bash
+uv run satchel check my-plugin --json
+```
+
+See `docs/diagnostics.md` for diagnostic codes and remediation guidance.
 
 Run a clean-copy smoke test:
 
@@ -211,8 +236,10 @@ instead.
 | `satchel generate <path>` | Generate enabled host manifests. |
 | `satchel check <path>` | Validate source and fail on stale generated files. |
 | `satchel check <path> --host` | Add non-mutating host validators when available. |
+| `satchel check <path> --json` | Write machine-readable diagnostics with stable codes. |
 | `satchel smoke <path>` | Validate a regenerated temporary copy without mutating the source tree. |
 | `satchel report <path>` | Print a simple portability report. |
+| `satchel --version` | Print the installed Satchel version. |
 
 ## Release Readiness
 

@@ -114,6 +114,8 @@ class AntigravityAdapter(BaseTargetAdapter):
                     "warning",
                     "antigravity target should be marked experimental: true",
                     "satchel.yaml",
+                    code="SATCHEL_TARGET_EXPERIMENTAL_UNMARKED",
+                    target="antigravity",
                 )
             )
         output_root = _output_root(root, data)
@@ -125,6 +127,8 @@ class AntigravityAdapter(BaseTargetAdapter):
                     "warning",
                     "antigravity output is usually expected under ./.agents/plugins/",
                     str(output_root),
+                    code="SATCHEL_OUTPUT_PATH_STYLE",
+                    target="antigravity",
                 )
             )
         return diagnostics

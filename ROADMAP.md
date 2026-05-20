@@ -1,8 +1,7 @@
 # Roadmap
 
-Satchel is ready for public alpha once the first tagged release is published.
-The remaining release step is operational: cut a tag, publish the package, and
-run host install smoke tests against the released artifact.
+Satchel is public alpha software. The roadmap prioritizes correctness,
+validation, and developer ergonomics before adding many more targets.
 
 ## Current Surface
 
@@ -12,9 +11,12 @@ run host install smoke tests against the released artifact.
 - Source validation, drift checks, structural output validation, and smoke
   tests.
 - JSON Schema and fixture-based conformance tests.
+- `satchel --version` and `satchel check --json` for automation.
+- On-demand release smoke workflow for PyPI and GitHub-tag installs.
 
 ## Near-Term Work
 
+- Diagnostic documentation with code meanings and likely fixes.
 - `satchel pack --target codex|claude|copilot|antigravity`
 - `satchel smoke --target codex|claude|copilot|antigravity`
 - Host-specific validator plugins as CLIs expose stable non-mutating commands.
@@ -26,4 +28,3 @@ run host install smoke tests against the released artifact.
 - Optional `plugin-scanner verify` integration.
 - More target adapters through the existing adapter interface.
 - Richer portability reports for hooks and MCP server behavior.
-

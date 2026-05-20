@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import shutil
 import sys
 import tempfile
 from pathlib import Path
 
+from satchel import __version__
 from satchel.core import Diagnostic, SatchelError
 from satchel.generate import build_outputs, portability_report, stale_outputs, write_outputs
 from satchel.manifest import NAME_RE, load_manifest, raise_for_errors, validate_manifest
@@ -26,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
 
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="satchel")
+    parser.add_argument("--version", action="version", version=f"satchel {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     init = subparsers.add_parser("init", help="create a minimal Satchel package")
@@ -50,6 +53,11 @@ def _build_parser() -> argparse.ArgumentParser:
         type=int,
         default=30,
         help="seconds to wait for each host validator",
+    )
+    check.add_argument(
+        "--json",
+        action="store_true",
+        help="write machine-readable diagnostics to stdout",
     )
     check.set_defaults(func=_cmd_check)
 
@@ -117,10 +125,14 @@ def _cmd_check(args: argparse.Namespace) -> int:
         diagnostics.extend(structural_diagnostics(root, data))
         if args.host and not _has_errors(diagnostics):
             diagnostics.extend(host_diagnostics(root, data, timeout=args.host_timeout))
-    _print_diagnostics(diagnostics)
+    if args.json:
+        _print_check_json(root, diagnostics)
+    else:
+        _print_diagnostics(diagnostics)
     if _has_errors(diagnostics):
         return 1
-    print("satchel check passed")
+    if not args.json:
+        print("satchel check passed")
     return 0
 
 
@@ -160,6 +172,26 @@ def _cmd_report(args: argparse.Namespace) -> int:
 def _print_diagnostics(diagnostics: list[Diagnostic]) -> None:
     for diagnostic in diagnostics:
         print(diagnostic.format(), file=sys.stderr)
+
+
+def _print_check_json(root: Path, diagnostics: list[Diagnostic]) -> None:
+    errors = sum(1 for diagnostic in diagnostics if diagnostic.severity == "error")
+    warnings = sum(1 for diagnostic in diagnostics if diagnostic.severity == "warning")
+    print(
+        json.dumps(
+            {
+                "ok": errors == 0,
+                "path": str(root),
+                "summary": {
+                    "errors": errors,
+                    "warnings": warnings,
+                },
+                "diagnostics": [diagnostic.to_json() for diagnostic in diagnostics],
+            },
+            indent=2,
+            ensure_ascii=True,
+        )
+    )
 
 
 def _has_errors(diagnostics: list[Diagnostic]) -> bool:

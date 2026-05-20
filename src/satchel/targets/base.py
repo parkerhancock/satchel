@@ -72,6 +72,8 @@ class BaseTargetAdapter:
                     "error",
                     f"targets.{self.name}.marketplace must be a mapping",
                     "satchel.yaml",
+                    code="SATCHEL_TARGET_FIELD_TYPE",
+                    target=self.name,
                 )
             )
             return diagnostics
@@ -142,11 +144,27 @@ class BaseTargetAdapter:
 
     def _validate_path_field(self, root: Path, raw_path: Any, label: str) -> list[Diagnostic]:
         if not isinstance(raw_path, str):
-            return [Diagnostic("error", f"{label} must be a path", "satchel.yaml")]
+            return [
+                Diagnostic(
+                    "error",
+                    f"{label} must be a path",
+                    "satchel.yaml",
+                    code="SATCHEL_PATH_TYPE",
+                    target=self.name,
+                )
+            ]
         try:
             resolve_under_root(root, raw_path, label=label)
         except SatchelError as exc:
-            return [Diagnostic("error", str(exc), "satchel.yaml")]
+            return [
+                Diagnostic(
+                    "error",
+                    str(exc),
+                    "satchel.yaml",
+                    code="SATCHEL_PATH_INVALID",
+                    target=self.name,
+                )
+            ]
         return []
 
 
@@ -268,6 +286,8 @@ def require_fields(
                     "error",
                     f"{target} output missing required field {field!r}",
                     str(path),
+                    code="SATCHEL_OUTPUT_FIELD_MISSING",
+                    target=target,
                 )
             )
     return diagnostics
@@ -277,7 +297,21 @@ def validate_relative_reference(
     value: Any, *, target: str, field: str, path: Path
 ) -> Diagnostic | None:
     if not isinstance(value, str):
-        return Diagnostic("error", f"{target} {field} must be a path string", str(path))
+        return Diagnostic(
+            "error",
+            f"{target} {field} must be a path string",
+            str(path),
+            code="SATCHEL_OUTPUT_PATH_TYPE",
+            target=target,
+            component=field,
+        )
     if value.startswith("./"):
         return None
-    return Diagnostic("warning", f"{target} {field} should start with './'", str(path))
+    return Diagnostic(
+        "warning",
+        f"{target} {field} should start with './'",
+        str(path),
+        code="SATCHEL_OUTPUT_PATH_STYLE",
+        target=target,
+        component=field,
+    )
