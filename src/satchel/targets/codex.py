@@ -11,6 +11,8 @@ from satchel.targets.base import (
     component_json_path,
     format_json,
     marketplace_config,
+    marketplace_content,
+    marketplace_patch_enabled,
     require_fields,
     title_from_name,
     validate_relative_reference,
@@ -38,7 +40,13 @@ class CodexAdapter(BaseTargetAdapter):
                 GeneratedFile(
                     target="codex-marketplace",
                     path=marketplace_path,
-                    content=format_json(_marketplace(data)),
+                    content=marketplace_content(
+                        marketplace_path,
+                        _marketplace(data),
+                        str(data["name"]),
+                        patch=marketplace_patch_enabled(data, "codex"),
+                    ),
+                    preserve_existing=marketplace_patch_enabled(data, "codex"),
                 )
             )
         return outputs

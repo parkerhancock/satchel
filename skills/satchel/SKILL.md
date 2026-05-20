@@ -58,6 +58,8 @@ environment requires network access.
   appropriate for the current environment.
 - For installable Claude/Codex/Copilot plugin releases, configure remote
   marketplace sources and run `satchel check <package-root> --release --host`.
+- Set `targets.<target>.marketplace.patch: true` only when existing marketplace
+  files contain host-owned metadata that should survive generation.
 - Use `satchel smoke <package-root> --target <target>` to isolate one host.
 - Use `satchel pack <package-root> --target <target> --release` to build a
   target-specific ZIP archive from a clean generated copy.

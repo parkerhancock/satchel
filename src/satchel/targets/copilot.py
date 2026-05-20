@@ -11,6 +11,8 @@ from satchel.targets.base import (
     component_json_path,
     format_json,
     marketplace_config,
+    marketplace_content,
+    marketplace_patch_enabled,
     owner,
     require_fields,
     validate_relative_reference,
@@ -62,7 +64,13 @@ class CopilotAdapter(BaseTargetAdapter):
                 GeneratedFile(
                     target="copilot-marketplace",
                     path=marketplace_path,
-                    content=format_json(_marketplace(data)),
+                    content=marketplace_content(
+                        marketplace_path,
+                        _marketplace(data),
+                        str(data["name"]),
+                        patch=marketplace_patch_enabled(data, "copilot"),
+                    ),
+                    preserve_existing=marketplace_patch_enabled(data, "copilot"),
                 )
             )
         return outputs

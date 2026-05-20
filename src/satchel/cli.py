@@ -314,6 +314,8 @@ def _remove_generated_outputs(root: Path, data: ManifestData) -> None:
     generated = build_outputs(root, data)
     parents: set[Path] = set()
     for output in generated:
+        if output.preserve_existing:
+            continue
         parents.add(output.path.parent)
         if output.path.exists() and output.path.is_file():
             output.path.unlink()

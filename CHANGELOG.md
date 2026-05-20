@@ -13,6 +13,8 @@ All notable changes to Satchel are tracked here.
 - Added release diagnostics for missing or local-only marketplace sources.
 - Added `satchel smoke --target` and `satchel pack --target` for target-scoped
   validation and archive builds.
+- Added marketplace patch mode with preservation of host-owned marketplace
+  metadata.
 
 ## 0.1.0 - 2026-05-20
 

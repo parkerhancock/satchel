@@ -32,6 +32,7 @@ targets:
     manifest: ./.codex-plugin/plugin.json
     marketplace:
       path: ./.agents/plugins/marketplace.json
+      patch: true
     interface:
       displayName: My Plugin
 ```
@@ -45,6 +46,7 @@ targets:
     manifest: ./.claude-plugin/plugin.json
     marketplace:
       path: ./.claude-plugin/marketplace.json
+      patch: true
     displayName: My Plugin
 ```
 
@@ -57,6 +59,7 @@ targets:
     manifest: ./.github/plugin/plugin.json
     marketplace:
       path: ./.github/plugin/marketplace.json
+      patch: true
 ```
 
 Experimental Antigravity output:
@@ -70,8 +73,10 @@ targets:
 ```
 
 Marketplace `source` values are target-specific. Codex, Claude, and Copilot use
-different source object conventions. Keep Antigravity marked experimental until
-the generated package has been tested against the current host.
+different source object conventions. Use `marketplace.patch: true` only when an
+existing marketplace file contains host-owned metadata that should survive
+generation. Keep Antigravity marked experimental until the generated package has
+been tested against the current host.
 
 Prefer `docs/schema.md` for the complete human-readable schema and
 `schemas/satchel.schema.json` for editor integration.

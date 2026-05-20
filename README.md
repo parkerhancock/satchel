@@ -103,6 +103,7 @@ verified against the current Antigravity CLI or IDE before relying on it.
 | **Drift checks** | Fails when generated outputs are missing or stale. |
 | **Smoke tests** | Copies a package to a temporary directory, regenerates output, and validates the clean copy. |
 | **Host validation** | Runs non-mutating host validators where available, including `claude plugin validate`. |
+| **Marketplace patching** | Preserves host-owned marketplace metadata when `marketplace.patch: true` is set. |
 | **Path safety** | Rejects component and output paths that escape the package root. |
 | **Skill validation** | Checks each skill directory for `SKILL.md`, `name`, and `description`. |
 | **Fixture suite** | Exercises skills-only, MCP, target-rich, Antigravity, and unsupported-target packages. |
@@ -220,6 +221,7 @@ targets:
     manifest: ./.github/plugin/plugin.json
     marketplace:
       path: ./.github/plugin/marketplace.json
+      patch: true
 
   antigravity:
     enabled: false
@@ -240,7 +242,9 @@ targets:
 | target marketplace config | `.agents/plugins/marketplace.json` | `.claude-plugin/marketplace.json` | `.github/plugin/marketplace.json` | not supported yet |
 
 Generated manifests should be treated as build outputs. Edit `satchel.yaml`
-instead.
+instead. If a marketplace file must retain host-owned fields, set
+`targets.<target>.marketplace.patch: true`; Satchel will update the generated
+plugin entry while preserving unrelated plugin entries and unknown metadata.
 
 ## Commands
 
@@ -280,7 +284,6 @@ publishing. The installed CLI command is still `satchel`.
 
 Good follow-up work after public alpha:
 
-- generated marketplace patch mode
 - optional `plugin-scanner verify` integration
 - generated docs from `schemas/satchel.schema.json`
 

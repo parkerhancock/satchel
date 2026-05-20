@@ -44,6 +44,7 @@ class GeneratedFile:
     target: str
     path: Path
     content: str | bytes
+    preserve_existing: bool = False
 
 
 @dataclass(frozen=True)

@@ -144,6 +144,9 @@
             },
             "name": {
               "type": "string"
+            },
+            "patch": {
+              "type": "boolean"
             }
           }
         }

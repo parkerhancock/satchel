@@ -263,6 +263,30 @@ def marketplace_config(target: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
+def marketplace_patch_enabled(data: ManifestData, target: str) -> bool:
+    return marketplace_config(get_target(data, target)).get("patch") is True
+
+
+def marketplace_content(
+    path: Path, generated: dict[str, Any], plugin_name: str, *, patch: bool
+) -> str:
+    if not patch:
+        return format_json(generated)
+    return format_json(patch_marketplace(path, generated, plugin_name))
+
+
+def patch_marketplace(path: Path, generated: dict[str, Any], plugin_name: str) -> dict[str, Any]:
+    if not path.exists():
+        return generated
+    try:
+        existing = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise SatchelError(f"cannot patch invalid marketplace JSON: {path}") from exc
+    if not isinstance(existing, dict):
+        raise SatchelError(f"cannot patch marketplace JSON that is not an object: {path}")
+    return _merge_marketplace(existing, generated, plugin_name)
+
+
 def owner(data: ManifestData) -> dict[str, str]:
     author = data.get("author")
     if not isinstance(author, dict):
@@ -348,6 +372,75 @@ def json_component_content(root: Path, data: ManifestData, component: str) -> st
 
 def format_json(data: dict[str, Any]) -> str:
     return json.dumps(data, indent=2, ensure_ascii=True) + "\n"
+
+
+def _merge_marketplace(
+    existing: dict[str, Any], generated: dict[str, Any], plugin_name: str
+) -> dict[str, Any]:
+    merged = _merge_generated_fields(
+        existing,
+        generated,
+        nested_keys={"interface", "metadata", "owner"},
+    )
+    generated_plugins = generated.get("plugins")
+    if isinstance(generated_plugins, list):
+        merged["plugins"] = _merge_plugins(existing.get("plugins"), generated_plugins, plugin_name)
+    return merged
+
+
+def _merge_plugins(existing: Any, generated: list[Any], plugin_name: str) -> list[Any]:
+    generated_by_name = {
+        plugin.get("name"): plugin
+        for plugin in generated
+        if isinstance(plugin, dict) and isinstance(plugin.get("name"), str)
+    }
+    placed: set[str] = set()
+    result: list[Any] = []
+
+    if isinstance(existing, list):
+        for plugin in existing:
+            name = plugin.get("name") if isinstance(plugin, dict) else None
+            generated_plugin = generated_by_name.get(name)
+            if isinstance(plugin, dict) and isinstance(generated_plugin, dict):
+                result.append(
+                    _merge_generated_fields(
+                        plugin,
+                        generated_plugin,
+                        nested_keys={"policy"},
+                    )
+                )
+                if isinstance(name, str):
+                    placed.add(name)
+            else:
+                result.append(plugin)
+
+    for plugin in generated:
+        if not isinstance(plugin, dict):
+            result.append(plugin)
+            continue
+        name = plugin.get("name")
+        if name == plugin_name and name not in placed:
+            result.append(plugin)
+            placed.add(str(name))
+        elif isinstance(name, str) and name not in placed and name in generated_by_name:
+            result.append(plugin)
+            placed.add(name)
+    return result
+
+
+def _merge_generated_fields(
+    existing: dict[str, Any], generated: dict[str, Any], *, nested_keys: set[str]
+) -> dict[str, Any]:
+    merged = dict(existing)
+    for key, value in generated.items():
+        current = merged.get(key)
+        if key in nested_keys and isinstance(current, dict) and isinstance(value, dict):
+            nested = dict(current)
+            nested.update(value)
+            merged[key] = nested
+        else:
+            merged[key] = value
+    return merged
 
 
 def require_fields(

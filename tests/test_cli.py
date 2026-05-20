@@ -158,6 +158,54 @@ def test_pack_release_requires_selected_target_marketplace(
     assert not (package / "dist/my-plugin-0.1.0-codex.zip").exists()
 
 
+def test_pack_preserves_patched_marketplace_metadata(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    package = tmp_path / "my-plugin"
+
+    assert main(["init", str(package)]) == 0
+    manifest_path = package / "satchel.yaml"
+    data = yaml.safe_load(manifest_path.read_text())
+    data["targets"]["codex"]["marketplace"] = {
+        "path": "./.agents/plugins/marketplace.json",
+        "patch": True,
+        "source": {
+            "source": "url",
+            "url": "https://github.com/example/my-plugin.git",
+        },
+    }
+    manifest_path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    marketplace_path = package / ".agents/plugins/marketplace.json"
+    marketplace_path.parent.mkdir(parents=True)
+    marketplace_path.write_text(
+        json.dumps(
+            {
+                "name": "my-plugin-marketplace",
+                "plugins": [
+                    {
+                        "name": "my-plugin",
+                        "source": "./stale",
+                        "x-host": "keep",
+                    }
+                ],
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    capsys.readouterr()
+
+    assert main(["pack", str(package), "--target", "codex", "--release"]) == 0
+    with zipfile.ZipFile(package / "dist/my-plugin-0.1.0-codex.zip") as archive:
+        marketplace = json.loads(archive.read(".agents/plugins/marketplace.json"))
+
+    plugin = marketplace["plugins"][0]
+    assert plugin["source"]["url"] == "https://github.com/example/my-plugin.git"
+    assert plugin["x-host"] == "keep"
+    assert marketplace_path.exists()
+
+
 def test_fixtures_smoke() -> None:
     fixtures_root = Path(__file__).resolve().parents[1] / "fixtures"
 

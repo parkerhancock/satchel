@@ -48,6 +48,17 @@ Shared source components live under `components` in `satchel.yaml`.
 | `satchel pack <path> --target <target> --release` | Pack only after release marketplace checks pass. |
 | `satchel report <path>` | Print target, marketplace, and component portability status. |
 
+## Marketplace Patch Mode
+
+Set `targets.<target>.marketplace.patch: true` to preserve host-owned metadata
+in an existing marketplace file while updating Satchel-owned fields for the
+package's plugin entry.
+
+Patch mode preserves unknown top-level fields, unrelated plugin entries,
+unknown fields on the package plugin entry, and unknown fields in plugin
+`policy` objects. Satchel still updates generated fields such as `name`,
+`source`, `version`, `description`, skill paths, and generated policy values.
+
 ## Validation Surface
 
 `satchel check` and `satchel smoke` cover:

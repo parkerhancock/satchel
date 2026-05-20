@@ -81,6 +81,70 @@ def test_generates_marketplaces_when_declared(tmp_path: Path) -> None:
     assert claude["plugins"][0]["skills"] == ["./skills/example"]
 
 
+def test_patches_marketplace_when_enabled(tmp_path: Path) -> None:
+    _write_package(tmp_path, include_marketplaces=True)
+    manifest_path = tmp_path / "satchel.yaml"
+    data = yaml.safe_load(manifest_path.read_text())
+    data["targets"]["codex"]["marketplace"]["patch"] = True
+    manifest_path.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
+    marketplace_path = tmp_path / ".agents/plugins/marketplace.json"
+    marketplace_path.parent.mkdir(parents=True)
+    marketplace_path.write_text(
+        json.dumps(
+            {
+                "name": "host-marketplace",
+                "interface": {
+                    "displayName": "Host Name",
+                    "subtitle": "Keep this",
+                },
+                "plugins": [
+                    {
+                        "name": "other-plugin",
+                        "source": "./other",
+                    },
+                    {
+                        "name": "demo-plugin",
+                        "source": "./stale",
+                        "policy": {
+                            "installation": "BLOCKED",
+                            "x-host": "keep",
+                        },
+                        "x-plugin": "keep",
+                    },
+                ],
+                "x-marketplace": "keep",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    root, data = load_manifest(tmp_path)
+    write_outputs(build_outputs(root, data))
+    patched = json.loads(marketplace_path.read_text())
+    demo_plugin = patched["plugins"][1]
+
+    assert patched["name"] == "demo-marketplace"
+    assert patched["x-marketplace"] == "keep"
+    assert patched["interface"]["displayName"] == "Demo Plugin"
+    assert patched["interface"]["subtitle"] == "Keep this"
+    assert patched["plugins"][0]["name"] == "other-plugin"
+    assert demo_plugin["source"]["url"] == "https://github.com/example/demo-plugin.git"
+    assert demo_plugin["policy"]["installation"] == "AVAILABLE"
+    assert demo_plugin["policy"]["authentication"] == "ON_INSTALL"
+    assert demo_plugin["policy"]["x-host"] == "keep"
+    assert demo_plugin["x-plugin"] == "keep"
+    assert stale_outputs(build_outputs(root, data)) == []
+
+    demo_plugin["source"] = "./stale"
+    marketplace_path.write_text(json.dumps(patched, indent=2) + "\n", encoding="utf-8")
+    stale = stale_outputs(build_outputs(root, data))
+
+    assert len(stale) == 1
+    assert stale[0].target == "codex-marketplace"
+
+
 def test_generates_copilot_manifest_and_marketplace_when_declared(tmp_path: Path) -> None:
     _write_package(tmp_path, include_copilot=True)
     root, data = load_manifest(tmp_path)

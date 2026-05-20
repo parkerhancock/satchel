@@ -14,6 +14,35 @@ and shared component files.
 Generated marketplace files should be treated as build outputs. Edit
 `satchel.yaml`, then run `satchel generate`.
 
+## Patch Mode
+
+Use patch mode when a host or user needs to keep marketplace metadata that
+Satchel should not own.
+
+```yaml
+targets:
+  claude:
+    marketplace:
+      path: ./.claude-plugin/marketplace.json
+      patch: true
+      source:
+        source: github
+        repo: example/my-plugin
+```
+
+When `patch: true` is set, Satchel reads the existing marketplace file, updates
+the generated fields for the package's plugin entry, and preserves:
+
+- unknown top-level marketplace fields;
+- unknown marketplace `interface`, `metadata`, and `owner` fields;
+- unrelated plugin entries and their order;
+- unknown fields on the package's plugin entry;
+- unknown fields inside a plugin `policy` object.
+
+Satchel still owns generated fields such as the package plugin `name`, `source`,
+`version`, `description`, generated skill paths, and generated policy fields.
+Invalid marketplace JSON fails instead of being overwritten.
+
 ## Local vs Remote Sources
 
 A local source is useful during development but is not release installable from
@@ -96,4 +125,3 @@ For a package like `mcp-code-run`:
 - `unsupported`: the target has no known marketplace flow.
 
 `satchel report` prints this status for every target.
-

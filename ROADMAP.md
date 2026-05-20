@@ -15,11 +15,11 @@ validation, and developer ergonomics before adding many more targets.
 - On-demand release smoke workflow for PyPI and GitHub-tag installs.
 - Marketplace installability docs and `satchel check --release`.
 - Target-scoped smoke tests and package archives.
+- Marketplace patch mode for preserving host-owned metadata.
 
 ## Near-Term Work
 
 - Host-specific validator plugins as CLIs expose stable non-mutating commands.
-- Marketplace patch mode for preserving host-owned metadata.
 - Generated documentation from the JSON Schema.
 
 ## Possible Integrations

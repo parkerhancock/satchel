@@ -10,6 +10,8 @@ from satchel.targets.base import (
     component_json_path,
     format_json,
     marketplace_config,
+    marketplace_content,
+    marketplace_patch_enabled,
     owner,
     require_fields,
     skill_marketplace_paths,
@@ -39,7 +41,13 @@ class ClaudeAdapter(BaseTargetAdapter):
                 GeneratedFile(
                     target="claude-marketplace",
                     path=marketplace_path,
-                    content=format_json(_marketplace(root, data)),
+                    content=marketplace_content(
+                        marketplace_path,
+                        _marketplace(root, data),
+                        str(data["name"]),
+                        patch=marketplace_patch_enabled(data, "claude"),
+                    ),
+                    preserve_existing=marketplace_patch_enabled(data, "claude"),
                 )
             )
         return outputs
