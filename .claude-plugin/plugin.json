@@ -1,7 +1,7 @@
 {
   "name": "satchel",
   "displayName": "Satchel",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build agent plugin manifests from one product-agnostic source package.",
   "author": {
     "name": "Parker Hancock",

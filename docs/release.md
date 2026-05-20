@@ -58,7 +58,7 @@ Run the on-demand release smoke workflow for the published version:
 ```bash
 gh workflow run release-smoke.yml \
   --repo parkerhancock/satchel \
-  -f version=0.1.0
+  -f version=0.2.0
 ```
 
 The workflow installs from PyPI and from the matching GitHub tag.

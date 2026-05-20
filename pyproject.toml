@@ -1,6 +1,6 @@
 [project]
 name = "satchel-agent"
-version = "0.1.0"
+version = "0.2.0"
 description = "Product-agnostic build tooling for agent plugin packages."
 readme = "README.md"
 authors = [

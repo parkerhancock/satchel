@@ -79,7 +79,7 @@ After publishing to PyPI, run:
 
 ```bash
 uvx --from satchel-agent satchel --help
-uvx --from git+https://github.com/parkerhancock/satchel@v0.1.0 satchel --help
+uvx --from git+https://github.com/parkerhancock/satchel@v0.2.0 satchel --help
 ```
 
 The `release-smoke.yml` GitHub workflow runs both checks on demand for a

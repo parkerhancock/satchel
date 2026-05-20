@@ -94,7 +94,7 @@ def test_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--version"])
 
     assert exc.value.code == 0
-    assert capsys.readouterr().out.strip() == "satchel 0.1.0"
+    assert capsys.readouterr().out.strip() == "satchel 0.2.0"
 
 
 def test_smoke_regenerates_and_validates_clean_copy(tmp_path: Path) -> None:

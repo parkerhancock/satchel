@@ -11,7 +11,7 @@
         "ref": "main"
       },
       "description": "Build agent plugin manifests from one product-agnostic source package.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "displayName": "Satchel",
       "author": {
         "name": "Parker Hancock",

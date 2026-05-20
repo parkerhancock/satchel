@@ -2,13 +2,13 @@
   "name": "satchel-marketplace",
   "metadata": {
     "description": "Build agent plugin manifests from one product-agnostic source package.",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "plugins": [
     {
       "name": "satchel",
       "description": "Build agent plugin manifests from one product-agnostic source package.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "source": {
         "type": "github",
         "repo": "parkerhancock/satchel",
