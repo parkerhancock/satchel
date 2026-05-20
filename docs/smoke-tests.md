@@ -12,6 +12,12 @@ source package.
 uv run satchel smoke .
 ```
 
+Use `--target` to validate one enabled target:
+
+```bash
+uv run satchel smoke . --target claude
+```
+
 Run all fixture smoke tests through pytest:
 
 ```bash
@@ -36,6 +42,19 @@ uv run satchel smoke . --host
 
 Warnings from unavailable host validators do not fail the build. Host validator
 errors do fail the build.
+
+## Package Archives
+
+`satchel pack <path> --target <target>` builds a clean regenerated package copy
+and writes a target-specific ZIP archive to `dist/` by default.
+
+```bash
+uv run satchel pack . --target claude --release
+```
+
+`--release` adds remote marketplace-source checks before the archive is written.
+`--host` can be combined with `pack` when local host validators are installed.
+The source package is not mutated.
 
 ## Manual Release Smoke
 

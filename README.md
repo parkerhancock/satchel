@@ -166,6 +166,13 @@ Run a clean-copy smoke test:
 
 ```bash
 uv run satchel smoke my-plugin
+uv run satchel smoke my-plugin --target claude
+```
+
+Build a target-specific archive without mutating the source tree:
+
+```bash
+uv run satchel pack my-plugin --target claude --release
 ```
 
 Print a portability report:
@@ -246,6 +253,8 @@ instead.
 | `satchel check <path> --release` | Require remote marketplace sources for release installability. |
 | `satchel check <path> --json` | Write machine-readable diagnostics with stable codes. |
 | `satchel smoke <path>` | Validate a regenerated temporary copy without mutating the source tree. |
+| `satchel smoke <path> --target <target>` | Validate only one enabled target in a clean temporary copy. |
+| `satchel pack <path> --target <target>` | Build `dist/<name>-<version>-<target>.zip` from a clean regenerated copy. |
 | `satchel report <path>` | Print a simple portability report. |
 | `satchel --version` | Print the installed Satchel version. |
 
@@ -256,9 +265,9 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 | Area | Status |
 | --- | --- |
 | Host validation | `satchel check --host` runs `claude plugin validate` when available and structural validators for generated Codex, Claude, Copilot, and Antigravity outputs. |
-| Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy. |
+| Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy; `--target` scopes the smoke run to one host. |
 | CI | `.github/workflows/ci.yml` runs lint, tests, `satchel check`, and `satchel smoke`. |
-| Packaging | `pyproject.toml` has public package metadata and `.github/workflows/publish.yml` supports trusted PyPI publishing from GitHub releases. |
+| Packaging | `satchel pack --target` builds target-specific plugin archives; `pyproject.toml` and `.github/workflows/publish.yml` handle the Python package release. |
 | Project hygiene | `CONTRIBUTING.md`, `SECURITY.md`, `ROADMAP.md`, and issue templates are present. |
 | Schema docs | `docs/schema.md` and `schemas/satchel.schema.json` document the manifest. |
 | Fixtures | `fixtures/` covers skills-only, skills-and-MCP, Claude-rich, Codex-rich, Copilot-rich, Antigravity-rich, and unsupported-target packages. |
@@ -272,8 +281,6 @@ publishing. The installed CLI command is still `satchel`.
 Good follow-up work after public alpha:
 
 - generated marketplace patch mode
-- `satchel pack --target codex|claude|copilot|antigravity`
-- `satchel smoke --target codex|claude|copilot|antigravity`
 - optional `plugin-scanner verify` integration
 - generated docs from `schemas/satchel.schema.json`
 

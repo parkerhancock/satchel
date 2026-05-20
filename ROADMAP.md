@@ -14,11 +14,10 @@ validation, and developer ergonomics before adding many more targets.
 - `satchel --version` and `satchel check --json` for automation.
 - On-demand release smoke workflow for PyPI and GitHub-tag installs.
 - Marketplace installability docs and `satchel check --release`.
+- Target-scoped smoke tests and package archives.
 
 ## Near-Term Work
 
-- `satchel pack --target codex|claude|copilot|antigravity`
-- `satchel smoke --target codex|claude|copilot|antigravity`
 - Host-specific validator plugins as CLIs expose stable non-mutating commands.
 - Marketplace patch mode for preserving host-owned metadata.
 - Generated documentation from the JSON Schema.

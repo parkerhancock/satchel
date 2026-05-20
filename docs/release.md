@@ -19,6 +19,7 @@ uv run pytest
 uv run satchel check . --release
 uv run satchel check . --host
 uv run satchel smoke . --host
+uv run satchel pack . --target claude --release
 ```
 
 Review the generated root outputs:

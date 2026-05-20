@@ -6,12 +6,14 @@ import re
 import shutil
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 from satchel import __version__
-from satchel.core import Diagnostic, SatchelError
+from satchel.core import Diagnostic, ManifestData, SatchelError
 from satchel.generate import build_outputs, portability_report, stale_outputs, write_outputs
 from satchel.manifest import NAME_RE, load_manifest, raise_for_errors, validate_manifest
+from satchel.targets import adapter_for_target, adapter_names
 from satchel.validate import host_diagnostics, marketplace_diagnostics, structural_diagnostics
 
 
@@ -69,6 +71,11 @@ def _build_parser() -> argparse.ArgumentParser:
     smoke = subparsers.add_parser("smoke", help="regenerate and validate a clean package copy")
     smoke.add_argument("path", nargs="?", default=".", help="package directory")
     smoke.add_argument(
+        "--target",
+        choices=adapter_names(),
+        help="validate only one enabled target",
+    )
+    smoke.add_argument(
         "--host",
         action="store_true",
         help="run non-mutating host validators when available",
@@ -80,6 +87,37 @@ def _build_parser() -> argparse.ArgumentParser:
         help="seconds to wait for each host validator",
     )
     smoke.set_defaults(func=_cmd_smoke)
+
+    pack = subparsers.add_parser("pack", help="build a target-specific package archive")
+    pack.add_argument("path", nargs="?", default=".", help="package directory")
+    pack.add_argument(
+        "--target",
+        required=True,
+        choices=adapter_names(),
+        help="target archive to build",
+    )
+    pack.add_argument(
+        "--output-dir",
+        default="dist",
+        help="directory for the archive; relative paths resolve under the package root",
+    )
+    pack.add_argument(
+        "--release",
+        action="store_true",
+        help="require release-ready remote marketplace sources before packing",
+    )
+    pack.add_argument(
+        "--host",
+        action="store_true",
+        help="run non-mutating host validators when available",
+    )
+    pack.add_argument(
+        "--host-timeout",
+        type=int,
+        default=30,
+        help="seconds to wait for each host validator",
+    )
+    pack.set_defaults(func=_cmd_pack)
 
     report = subparsers.add_parser("report", help="show a portability report")
     report.add_argument("path", nargs="?", default=".", help="package directory")
@@ -143,26 +181,54 @@ def _cmd_check(args: argparse.Namespace) -> int:
 
 
 def _cmd_smoke(args: argparse.Namespace) -> int:
-    source_root, _ = load_manifest(args.path)
+    source_root, source_data = load_manifest(args.path)
+    target = _resolve_enabled_target(args.target, source_data)
     with tempfile.TemporaryDirectory(prefix="satchel-smoke-") as tempdir:
         smoke_root = Path(tempdir) / source_root.name
         _copy_package(source_root, smoke_root)
 
         root, data = load_manifest(smoke_root)
-        diagnostics = validate_manifest(root, data)
-        if not _has_errors(diagnostics):
-            outputs = build_outputs(root, data)
-            write_outputs(outputs)
-            diagnostics.extend(stale_outputs(outputs))
-            diagnostics.extend(structural_diagnostics(root, data))
-            if args.host and not _has_errors(diagnostics):
-                diagnostics.extend(host_diagnostics(root, data, timeout=args.host_timeout))
+        diagnostics = _generate_and_validate_copy(
+            root,
+            data,
+            target=target,
+            release=False,
+            host=args.host,
+            host_timeout=args.host_timeout,
+        )
 
         _print_diagnostics(diagnostics)
         if _has_errors(diagnostics):
             return 1
 
     print("satchel smoke passed")
+    return 0
+
+
+def _cmd_pack(args: argparse.Namespace) -> int:
+    source_root, source_data = load_manifest(args.path)
+    target = _resolve_enabled_target(args.target, source_data)
+    with tempfile.TemporaryDirectory(prefix="satchel-pack-") as tempdir:
+        pack_root = Path(tempdir) / source_root.name
+        _copy_package(source_root, pack_root)
+
+        root, data = load_manifest(pack_root)
+        target = _resolve_enabled_target(args.target, data)
+        diagnostics = _generate_and_validate_copy(
+            root,
+            data,
+            target=target,
+            release=args.release,
+            host=args.host,
+            host_timeout=args.host_timeout,
+        )
+        _print_diagnostics(diagnostics)
+        if _has_errors(diagnostics):
+            return 1
+
+        archive_path = _write_archive(source_root, pack_root, data, target, args.output_dir)
+
+    print(f"packed {target}: {archive_path}")
     return 0
 
 
@@ -207,6 +273,10 @@ def _has_errors(diagnostics: list[Diagnostic]) -> bool:
 def _copy_package(source: Path, destination: Path) -> None:
     ignore = shutil.ignore_patterns(
         ".git",
+        ".venv",
+        "build",
+        "dist",
+        "*.egg-info",
         ".mypy_cache",
         ".pytest_cache",
         ".ruff_cache",
@@ -214,6 +284,89 @@ def _copy_package(source: Path, destination: Path) -> None:
         "*.pyc",
     )
     shutil.copytree(source, destination, symlinks=False, ignore=ignore)
+
+
+def _generate_and_validate_copy(
+    root: Path,
+    data: ManifestData,
+    *,
+    target: str | None,
+    release: bool,
+    host: bool,
+    host_timeout: int,
+) -> list[Diagnostic]:
+    diagnostics = validate_manifest(root, data)
+    if _has_errors(diagnostics):
+        return diagnostics
+
+    _remove_generated_outputs(root, data)
+    outputs = build_outputs(root, data, target=target)
+    write_outputs(outputs)
+    diagnostics.extend(stale_outputs(outputs))
+    diagnostics.extend(structural_diagnostics(root, data, target=target))
+    diagnostics.extend(marketplace_diagnostics(root, data, release=release, target=target))
+    if host and not _has_errors(diagnostics):
+        diagnostics.extend(host_diagnostics(root, data, timeout=host_timeout, target=target))
+    return diagnostics
+
+
+def _remove_generated_outputs(root: Path, data: ManifestData) -> None:
+    generated = build_outputs(root, data)
+    parents: set[Path] = set()
+    for output in generated:
+        parents.add(output.path.parent)
+        if output.path.exists() and output.path.is_file():
+            output.path.unlink()
+
+    for parent in sorted(parents, key=lambda path: len(path.parts), reverse=True):
+        while parent != root and parent.exists():
+            try:
+                parent.rmdir()
+            except OSError:
+                break
+            parent = parent.parent
+
+
+def _resolve_enabled_target(target: str | None, data: ManifestData) -> str | None:
+    if target is None:
+        return None
+    adapter = adapter_for_target(target)
+    if adapter is None:
+        raise SatchelError(f"unknown target: {target}")
+    if not adapter.enabled(data):
+        raise SatchelError(f"target is disabled: {target}")
+    return target
+
+
+def _write_archive(
+    source_root: Path,
+    pack_root: Path,
+    data: ManifestData,
+    target: str,
+    raw_output_dir: str,
+) -> Path:
+    output_dir = Path(raw_output_dir).expanduser()
+    if not output_dir.is_absolute():
+        output_dir = source_root / output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    archive_path = output_dir / _archive_name(data, target)
+    with zipfile.ZipFile(archive_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for path in sorted(pack_root.rglob("*")):
+            if path.is_file():
+                archive.write(path, path.relative_to(pack_root).as_posix())
+    return archive_path
+
+
+def _archive_name(data: ManifestData, target: str) -> str:
+    name = _safe_archive_part(str(data.get("name", "plugin")))
+    version = _safe_archive_part(str(data.get("version", "0.0.0")))
+    return f"{name}-{version}-{target}.zip"
+
+
+def _safe_archive_part(value: str) -> str:
+    normalized = re.sub(r"[^A-Za-z0-9._-]+", "-", value).strip("-._")
+    return normalized or "package"
 
 
 def _write_starter_file(path: Path, content: str, *, force: bool) -> None:

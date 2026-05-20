@@ -33,6 +33,7 @@ satchel smoke my-plugin
 satchel check . --release
 satchel check . --host
 satchel smoke . --host
+satchel pack . --target claude --release
 ```
 
 `--host` runs non-mutating host validators where Satchel knows one. Targets
@@ -57,6 +58,8 @@ For a repo that is itself a plugin:
 - Run `satchel check .`.
 - Run `satchel check . --release`.
 - Run `satchel smoke .`.
+- Run `satchel pack . --target <target> --release` for each release archive
+  target.
 - Run `claude plugin validate .` when Claude Code is installed.
 - Confirm the Codex marketplace path and source type match the intended install
   flow.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -104,6 +105,57 @@ def test_smoke_regenerates_and_validates_clean_copy(tmp_path: Path) -> None:
 
     assert not (package / ".codex-plugin/plugin.json").exists()
     assert not (package / ".claude-plugin/plugin.json").exists()
+
+
+def test_smoke_target_rejects_disabled_target(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    package = tmp_path / "my-plugin"
+
+    assert main(["init", str(package)]) == 0
+    capsys.readouterr()
+
+    assert main(["smoke", str(package), "--target", "antigravity"]) == 1
+    assert "target is disabled: antigravity" in capsys.readouterr().err
+
+
+def test_pack_target_writes_target_archive(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    package = tmp_path / "my-plugin"
+
+    assert main(["init", str(package)]) == 0
+    capsys.readouterr()
+
+    assert main(["pack", str(package), "--target", "codex"]) == 0
+    output = capsys.readouterr()
+    archive_path = package / "dist/my-plugin-0.1.0-codex.zip"
+
+    assert f"packed codex: {archive_path}" in output.out
+    assert archive_path.exists()
+    assert not (package / ".codex-plugin/plugin.json").exists()
+    with zipfile.ZipFile(archive_path) as archive:
+        names = set(archive.namelist())
+
+    assert "satchel.yaml" in names
+    assert "skills/example/SKILL.md" in names
+    assert ".codex-plugin/plugin.json" in names
+    assert ".claude-plugin/plugin.json" not in names
+
+
+def test_pack_release_requires_selected_target_marketplace(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    package = tmp_path / "my-plugin"
+
+    assert main(["init", str(package)]) == 0
+    capsys.readouterr()
+
+    assert main(["pack", str(package), "--target", "codex", "--release"]) == 1
+    output = capsys.readouterr()
+
+    assert "SATCHEL_MARKETPLACE_MISSING" in output.err
+    assert not (package / "dist/my-plugin-0.1.0-codex.zip").exists()
 
 
 def test_fixtures_smoke() -> None:

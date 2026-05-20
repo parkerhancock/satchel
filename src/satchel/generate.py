@@ -7,9 +7,11 @@ from satchel.manifest import get_component_path
 from satchel.targets import all_adapters, enabled_adapters
 
 
-def build_outputs(root: Path, data: ManifestData) -> list[GeneratedFile]:
+def build_outputs(
+    root: Path, data: ManifestData, *, target: str | None = None
+) -> list[GeneratedFile]:
     outputs: list[GeneratedFile] = []
-    for adapter in enabled_adapters(data):
+    for adapter in enabled_adapters(data, target=target):
         outputs.extend(adapter.outputs(root, data))
     return outputs
 

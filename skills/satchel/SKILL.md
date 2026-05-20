@@ -27,10 +27,12 @@ Use the command that fits the current environment:
 # Inside the Satchel repository
 uv run satchel check .
 uv run satchel smoke .
+uv run satchel pack . --target claude --release
 
 # If Satchel is installed on PATH
 satchel check .
 satchel smoke .
+satchel pack . --target claude --release
 
 # For one-off use from source
 uvx --from git+https://github.com/parkerhancock/satchel satchel check .
@@ -51,6 +53,9 @@ environment requires network access.
   appropriate for the current environment.
 - For installable Claude/Codex/Copilot plugin releases, configure remote
   marketplace sources and run `satchel check <package-root> --release --host`.
+- Use `satchel smoke <package-root> --target <target>` to isolate one host.
+- Use `satchel pack <package-root> --target <target> --release` to build a
+  target-specific ZIP archive from a clean generated copy.
 - Do not hand-edit generated marketplace JSON. Change `satchel.yaml`, then run
   `satchel generate <package-root>`.
 

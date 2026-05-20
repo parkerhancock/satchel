@@ -11,6 +11,8 @@ All notable changes to Satchel are tracked here.
 - Added public install badges and PyPI-first quick start docs.
 - Added marketplace installability docs and `satchel check --release`.
 - Added release diagnostics for missing or local-only marketplace sources.
+- Added `satchel smoke --target` and `satchel pack --target` for target-scoped
+  validation and archive builds.
 
 ## 0.1.0 - 2026-05-20
 

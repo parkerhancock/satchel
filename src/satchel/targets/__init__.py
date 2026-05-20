@@ -19,5 +19,19 @@ def all_adapters() -> tuple[TargetAdapter, ...]:
     return _ADAPTERS
 
 
-def enabled_adapters(data: ManifestData) -> list[TargetAdapter]:
-    return [adapter for adapter in _ADAPTERS if adapter.enabled(data)]
+def adapter_names() -> tuple[str, ...]:
+    return tuple(adapter.name for adapter in _ADAPTERS)
+
+
+def adapter_for_target(name: str) -> TargetAdapter | None:
+    for adapter in _ADAPTERS:
+        if adapter.name == name:
+            return adapter
+    return None
+
+
+def enabled_adapters(data: ManifestData, target: str | None = None) -> list[TargetAdapter]:
+    adapters = [adapter for adapter in _ADAPTERS if adapter.enabled(data)]
+    if target is None:
+        return adapters
+    return [adapter for adapter in adapters if adapter.name == target]

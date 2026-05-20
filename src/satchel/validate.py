@@ -8,25 +8,29 @@ from satchel.core import Diagnostic, ManifestData
 from satchel.targets import enabled_adapters
 
 
-def structural_diagnostics(root: Path, data: ManifestData) -> list[Diagnostic]:
+def structural_diagnostics(
+    root: Path, data: ManifestData, *, target: str | None = None
+) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
-    for adapter in enabled_adapters(data):
+    for adapter in enabled_adapters(data, target=target):
         diagnostics.extend(adapter.validate_outputs(root, data))
     return diagnostics
 
 
 def marketplace_diagnostics(
-    root: Path, data: ManifestData, *, release: bool = False
+    root: Path, data: ManifestData, *, release: bool = False, target: str | None = None
 ) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
-    for adapter in enabled_adapters(data):
+    for adapter in enabled_adapters(data, target=target):
         diagnostics.extend(adapter.marketplace_diagnostics(root, data, release=release))
     return diagnostics
 
 
-def host_diagnostics(root: Path, data: ManifestData, *, timeout: int = 30) -> list[Diagnostic]:
+def host_diagnostics(
+    root: Path, data: ManifestData, *, timeout: int = 30, target: str | None = None
+) -> list[Diagnostic]:
     diagnostics: list[Diagnostic] = []
-    enabled = {adapter.name for adapter in enabled_adapters(data)}
+    enabled = {adapter.name for adapter in enabled_adapters(data, target=target)}
 
     if "claude" in enabled:
         diagnostics.extend(
