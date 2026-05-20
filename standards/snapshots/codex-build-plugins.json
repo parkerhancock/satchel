@@ -1,0 +1,12 @@
+{
+  "byte_count": 23870,
+  "id": "codex-build-plugins",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:32Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "453733446811f833c8f76726cb042cce9488d2507cb4d6d24469a9953e273a99",
+  "source": "https://developers.openai.com/codex/plugins/build",
+  "target": "codex",
+  "title": "Codex build plugins",
+  "type": "url"
+}

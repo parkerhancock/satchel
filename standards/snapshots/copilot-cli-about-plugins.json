@@ -1,0 +1,12 @@
+{
+  "byte_count": 13977,
+  "id": "copilot-cli-about-plugins",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:34Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "ead2657cc1d1814453d23a35d98a3ca65444428f97d1f5b958a7e4ded8ea5a57",
+  "source": "https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-cli-plugins",
+  "target": "copilot",
+  "title": "About GitHub Copilot CLI plugins",
+  "type": "url"
+}

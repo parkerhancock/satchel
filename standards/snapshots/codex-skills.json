@@ -1,0 +1,12 @@
+{
+  "byte_count": 15047,
+  "id": "codex-skills",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:32Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "fb4af6a01065068a62e600d5efc055560f39646ccb75c72000f5722cc7b19384",
+  "source": "https://developers.openai.com/codex/skills",
+  "target": "codex",
+  "title": "Codex skills",
+  "type": "url"
+}

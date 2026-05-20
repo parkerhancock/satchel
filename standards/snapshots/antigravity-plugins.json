@@ -1,0 +1,12 @@
+{
+  "byte_count": 22769,
+  "id": "antigravity-plugins",
+  "normalize": "raw",
+  "observed_at": "2026-05-20T21:14:31Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "d0c4dda6a580c022dde8971f3fef10d3f7c9c1706fe8c4570bf865c95ba3b01a",
+  "source": "https://antigravity.google/docs/plugins",
+  "target": "antigravity",
+  "title": "Antigravity plugins",
+  "type": "url"
+}

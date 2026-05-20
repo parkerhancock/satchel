@@ -18,6 +18,8 @@ validation, and developer ergonomics before adding many more targets.
 - Marketplace patch mode for preserving host-owned metadata.
 - Generated schema reference docs from the JSON Schema.
 - Host validator plugin registry for non-mutating CLI validators.
+- Standards watch source registry, snapshots, and scheduled drift issue
+  workflow.
 
 ## Near-Term Work
 
@@ -27,6 +29,5 @@ validation, and developer ergonomics before adding many more targets.
 ## Possible Integrations
 
 - Optional `plugin-scanner verify` integration.
-- Standards watch automation for fast-moving host plugin and marketplace specs.
 - More target adapters through the existing adapter interface.
 - Richer portability reports for hooks and MCP server behavior.

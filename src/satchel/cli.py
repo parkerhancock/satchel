@@ -13,6 +13,7 @@ from satchel import __version__
 from satchel.core import Diagnostic, ManifestData, SatchelError
 from satchel.generate import build_outputs, portability_report, stale_outputs, write_outputs
 from satchel.manifest import NAME_RE, load_manifest, raise_for_errors, validate_manifest
+from satchel.standards import check_standards, standards_exit_code, standards_summary
 from satchel.targets import adapter_for_target, adapter_names
 from satchel.validate import host_diagnostics, marketplace_diagnostics, structural_diagnostics
 
@@ -122,6 +123,44 @@ def _build_parser() -> argparse.ArgumentParser:
     report = subparsers.add_parser("report", help="show a portability report")
     report.add_argument("path", nargs="?", default=".", help="package directory")
     report.set_defaults(func=_cmd_report)
+
+    standards = subparsers.add_parser("standards", help="watch upstream host standards")
+    standards_subparsers = standards.add_subparsers(dest="standards_command", required=True)
+    standards_check = standards_subparsers.add_parser(
+        "check",
+        help="compare configured upstream standards sources with saved snapshots",
+    )
+    standards_check.add_argument("path", nargs="?", default=".", help="package directory")
+    standards_check.add_argument(
+        "--sources",
+        help="standards source registry; defaults to standards/sources.yaml",
+    )
+    standards_check.add_argument(
+        "--snapshots",
+        help="snapshot directory; defaults to standards/snapshots",
+    )
+    standards_check.add_argument(
+        "--update",
+        action="store_true",
+        help="write new snapshots when sources are new or changed",
+    )
+    standards_check.add_argument(
+        "--include-commands",
+        action="store_true",
+        help="also run configured local command probes",
+    )
+    standards_check.add_argument(
+        "--timeout",
+        type=int,
+        default=30,
+        help="seconds to wait for each source",
+    )
+    standards_check.add_argument(
+        "--json",
+        action="store_true",
+        help="write machine-readable standards results to stdout",
+    )
+    standards_check.set_defaults(func=_cmd_standards_check)
     return parser
 
 
@@ -239,6 +278,51 @@ def _cmd_report(args: argparse.Namespace) -> int:
     raise_for_errors(diagnostics)
     print("\n".join(portability_report(root, data)))
     return 0
+
+
+def _cmd_standards_check(args: argparse.Namespace) -> int:
+    root = Path(args.path).expanduser()
+    sources = Path(args.sources).expanduser() if args.sources else None
+    snapshots = Path(args.snapshots).expanduser() if args.snapshots else None
+    results = check_standards(
+        root,
+        sources_path=sources,
+        snapshots_dir=snapshots,
+        update=args.update,
+        include_commands=args.include_commands,
+        timeout=args.timeout,
+    )
+    summary = standards_summary(results)
+    if args.json:
+        print(
+            json.dumps(
+                {
+                    "ok": summary["errors"] == 0
+                    and summary["new"] == 0
+                    and summary["changed"] == 0,
+                    "path": str(root),
+                    "summary": summary,
+                    "results": [result.to_json() for result in results],
+                },
+                indent=2,
+                ensure_ascii=True,
+            )
+        )
+    else:
+        for result in results:
+            line = f"{result.status}: {result.id} ({result.source})"
+            if result.message:
+                line = f"{line}: {result.message}"
+            print(line)
+        print(
+            "standards summary: "
+            f"{summary['unchanged']} unchanged, "
+            f"{summary['changed']} changed, "
+            f"{summary['new']} new, "
+            f"{summary['skipped']} skipped, "
+            f"{summary['unavailable']} unavailable"
+        )
+    return standards_exit_code(results)
 
 
 def _print_diagnostics(diagnostics: list[Diagnostic]) -> None:

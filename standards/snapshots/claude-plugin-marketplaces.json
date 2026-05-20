@@ -1,0 +1,12 @@
+{
+  "byte_count": 44095,
+  "id": "claude-plugin-marketplaces",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:33Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "6f5aae947f4efcb70cd0095232ac8982fbb506b3398494f2a7e5eac317195e82",
+  "source": "https://code.claude.com/docs/en/plugin-marketplaces",
+  "target": "claude",
+  "title": "Claude Code plugin marketplaces",
+  "type": "url"
+}

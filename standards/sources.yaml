@@ -1,0 +1,108 @@
+schema: satchel-standards/v0
+sources:
+  - id: codex-plugins
+    target: codex
+    title: Codex plugin overview
+    type: url
+    url: https://developers.openai.com/codex/plugins
+    normalize: html
+    required: true
+
+  - id: codex-build-plugins
+    target: codex
+    title: Codex build plugins
+    type: url
+    url: https://developers.openai.com/codex/plugins/build
+    normalize: html
+    required: true
+
+  - id: codex-skills
+    target: codex
+    title: Codex skills
+    type: url
+    url: https://developers.openai.com/codex/skills
+    normalize: html
+    required: true
+
+  - id: claude-plugins
+    target: claude
+    title: Claude Code plugins
+    type: url
+    url: https://code.claude.com/docs/en/plugins
+    normalize: html
+    required: true
+
+  - id: claude-plugin-marketplaces
+    target: claude
+    title: Claude Code plugin marketplaces
+    type: url
+    url: https://code.claude.com/docs/en/plugin-marketplaces
+    normalize: html
+    required: true
+
+  - id: copilot-cli-plugin-reference
+    target: copilot
+    title: GitHub Copilot CLI plugin reference
+    type: url
+    url: https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/copilot-cli-reference/cli-plugin-reference
+    normalize: html
+    required: true
+
+  - id: copilot-cli-about-plugins
+    target: copilot
+    title: About GitHub Copilot CLI plugins
+    type: url
+    url: https://docs.github.com/en/copilot/concepts/agents/copilot-cli/about-cli-plugins
+    normalize: html
+    required: true
+
+  - id: copilot-cli-install-plugins
+    target: copilot
+    title: Finding and installing GitHub Copilot CLI plugins
+    type: url
+    url: https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing
+    normalize: html
+    required: true
+
+  - id: antigravity-plugins
+    target: antigravity
+    title: Antigravity plugins
+    type: url
+    url: https://antigravity.google/docs/plugins
+    normalize: raw
+    required: true
+
+  - id: codex-plugin-help
+    target: codex
+    title: Codex plugin CLI help
+    type: command
+    command: ["codex", "plugin", "--help"]
+    required: false
+
+  - id: claude-plugin-help
+    target: claude
+    title: Claude plugin CLI help
+    type: command
+    command: ["claude", "plugin", "--help"]
+    required: false
+
+  - id: claude-plugin-validate-help
+    target: claude
+    title: Claude plugin validate CLI help
+    type: command
+    command: ["claude", "plugin", "validate", "--help"]
+    required: false
+
+  - id: copilot-plugin-help
+    target: copilot
+    title: GitHub Copilot plugin CLI help
+    type: command
+    command: ["copilot", "plugin", "--help"]
+    required: false
+
+  - id: antigravity-cli-help
+    target: antigravity
+    title: Antigravity CLI help
+    type: command
+    command: ["agy", "--help"]
+    required: false

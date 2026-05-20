@@ -261,6 +261,7 @@ plugin entry while preserving unrelated plugin entries and unknown metadata.
 | `satchel smoke <path> --target <target>` | Validate only one enabled target in a clean temporary copy. |
 | `satchel pack <path> --target <target>` | Build `dist/<name>-<version>-<target>.zip` from a clean regenerated copy. |
 | `satchel report <path>` | Print a simple portability report. |
+| `satchel standards check <path>` | Compare upstream host standards sources with committed snapshots. |
 | `satchel --version` | Print the installed Satchel version. |
 
 ## Release Readiness
@@ -270,6 +271,7 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 | Area | Status |
 | --- | --- |
 | Host validation | `satchel check --host` uses a host validator registry, runs `claude plugin validate` when available, and reports structural fallbacks for hosts without stable validators. |
+| Standards watch | `standards/sources.yaml`, `satchel standards check`, and `.github/workflows/standards-watch.yml` track upstream host docs and open an issue on drift. |
 | Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy; `--target` scopes the smoke run to one host. |
 | CI | `.github/workflows/ci.yml` runs lint, tests, schema-doc checks, release checks, host-aware smoke tests, and target archive builds. |
 | Packaging | `satchel pack --target` builds target-specific plugin archives; `pyproject.toml` and `.github/workflows/publish.yml` handle the Python package release. |
@@ -286,7 +288,7 @@ publishing. The installed CLI command is still `satchel`.
 Good follow-up work after public alpha:
 
 - optional `plugin-scanner verify` integration
-- a standards watch process for fast-moving host plugin and marketplace specs
+- concrete host validators as more CLIs expose non-mutating plugin validation
 
 ## Development
 
@@ -295,6 +297,7 @@ uv run ruff check .
 uv run pytest
 uv run satchel check .
 uv run satchel smoke .
+uv run satchel standards check .
 uv run satchel report examples/basic
 ```
 

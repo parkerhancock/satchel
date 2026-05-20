@@ -1,0 +1,12 @@
+{
+  "byte_count": 15944,
+  "id": "copilot-cli-install-plugins",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:35Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "bd53fd3840b24004d62fbebdae3928978e308dadffffb02c3226741775b475a6",
+  "source": "https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/plugins-finding-installing",
+  "target": "copilot",
+  "title": "Finding and installing GitHub Copilot CLI plugins",
+  "type": "url"
+}

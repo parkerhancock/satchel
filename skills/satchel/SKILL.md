@@ -18,6 +18,8 @@ Antigravity plugin files.
 5. Run `satchel smoke <package-root>` before release or after target changes.
 6. Treat generated `.codex-plugin/`, `.claude-plugin/`, `.github/plugin/`,
    `.agents/plugins/`, and marketplace files as build outputs.
+7. Use `satchel standards check <package-root>` before changing adapters that
+   depend on current host plugin docs.
 
 ## Command Selection
 
@@ -30,12 +32,14 @@ uv run satchel --version
 uv run satchel check .
 uv run satchel smoke .
 uv run satchel pack . --target claude --release
+uv run satchel standards check .
 
 # If Satchel is installed on PATH
 satchel --version
 satchel check .
 satchel smoke .
 satchel pack . --target claude --release
+satchel standards check .
 
 # For one-off use from source
 uvx --from git+https://github.com/parkerhancock/satchel satchel check .
@@ -65,6 +69,8 @@ environment requires network access.
 - Use `satchel smoke <package-root> --target <target>` to isolate one host.
 - Use `satchel pack <package-root> --target <target> --release` to build a
   target-specific ZIP archive from a clean generated copy.
+- Use `satchel standards check <package-root>` to compare upstream host docs
+  with committed standards snapshots.
 - Do not hand-edit generated marketplace JSON. Change `satchel.yaml`, then run
   `satchel generate <package-root>`.
 
@@ -78,3 +84,5 @@ environment requires network access.
   validators.
 - Read `../../docs/marketplaces.md` when making a package installable through
   Claude, Codex, or Copilot marketplace flows.
+- Read `../../docs/standards-sync.md` when updating target adapters for
+  upstream host spec changes.

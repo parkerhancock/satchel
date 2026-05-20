@@ -47,6 +47,7 @@ Shared source components live under `components` in `satchel.yaml`.
 | `satchel pack <path> --target <target>` | Build `dist/<name>-<version>-<target>.zip` from a clean regenerated copy. |
 | `satchel pack <path> --target <target> --release` | Pack only after release marketplace checks pass. |
 | `satchel report <path>` | Print target, marketplace, and component portability status. |
+| `satchel standards check <path>` | Compare upstream host standards sources with committed snapshots. |
 
 ## Marketplace Patch Mode
 
@@ -72,6 +73,8 @@ unknown fields on the package plugin entry, and unknown fields in plugin
 - marketplace release checks for Codex, Claude, and Copilot;
 - optional host validators, currently including `claude plugin validate` when
   available through the host validator registry.
+- upstream standards drift when `satchel standards check` is run against
+  committed snapshots.
 
 Warnings do not fail the run. Errors fail the run.
 

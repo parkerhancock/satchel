@@ -1,0 +1,12 @@
+{
+  "byte_count": 20235,
+  "id": "claude-plugins",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:32Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "bf4b1832d7e160966e509cfee8386528edd39da431a079f36b24370ca896e394",
+  "source": "https://code.claude.com/docs/en/plugins",
+  "target": "claude",
+  "title": "Claude Code plugins",
+  "type": "url"
+}

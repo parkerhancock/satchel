@@ -1,0 +1,12 @@
+{
+  "byte_count": 23442,
+  "id": "copilot-cli-plugin-reference",
+  "normalize": "html",
+  "observed_at": "2026-05-20T21:13:33Z",
+  "schema": "satchel-standards-snapshot/v0",
+  "sha256": "2469eec5478002d495ce5c3121c9b366023a0ad3b920cf7e15ef7003ebb232a7",
+  "source": "https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/copilot-cli-reference/cli-plugin-reference",
+  "target": "copilot",
+  "title": "GitHub Copilot CLI plugin reference",
+  "type": "url"
+}

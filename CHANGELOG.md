@@ -4,7 +4,8 @@ All notable changes to Satchel are tracked here.
 
 ## Unreleased
 
-Nothing yet.
+- Added `satchel standards check`, a standards source registry, baseline
+  snapshots, and a scheduled Standards Watch workflow for upstream host docs.
 
 ## 0.2.0 - 2026-05-20
 
