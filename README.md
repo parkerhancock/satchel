@@ -271,7 +271,7 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 | --- | --- |
 | Host validation | `satchel check --host` uses a host validator registry, runs `claude plugin validate` when available, and reports structural fallbacks for hosts without stable validators. |
 | Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy; `--target` scopes the smoke run to one host. |
-| CI | `.github/workflows/ci.yml` runs lint, tests, `satchel check`, and `satchel smoke`. |
+| CI | `.github/workflows/ci.yml` runs lint, tests, schema-doc checks, release checks, host-aware smoke tests, and target archive builds. |
 | Packaging | `satchel pack --target` builds target-specific plugin archives; `pyproject.toml` and `.github/workflows/publish.yml` handle the Python package release. |
 | Project hygiene | `CONTRIBUTING.md`, `SECURITY.md`, `ROADMAP.md`, and issue templates are present. |
 | Schema docs | `docs/schema.md`, generated `docs/schema-reference.md`, and `schemas/satchel.schema.json` document the manifest. |
@@ -286,6 +286,7 @@ publishing. The installed CLI command is still `satchel`.
 Good follow-up work after public alpha:
 
 - optional `plugin-scanner verify` integration
+- a standards watch process for fast-moving host plugin and marketplace specs
 
 ## Development
 

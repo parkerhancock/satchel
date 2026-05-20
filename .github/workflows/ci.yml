@@ -17,6 +17,12 @@ jobs:
       - run: uv sync --dev
       - run: uv run ruff check .
       - run: uv run pytest
-      - run: uv run satchel check .
+      - run: uv run python scripts/generate_schema_docs.py --check
+      - run: git diff --check
+      - run: uv run satchel check . --release
       - run: uv run satchel check . --json
-      - run: uv run satchel smoke .
+      - run: uv run satchel check . --host
+      - run: uv run satchel smoke . --host
+      - run: uv run satchel pack . --target codex --release
+      - run: uv run satchel pack . --target claude --release
+      - run: uv run satchel pack . --target copilot --release

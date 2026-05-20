@@ -27,5 +27,6 @@ validation, and developer ergonomics before adding many more targets.
 ## Possible Integrations
 
 - Optional `plugin-scanner verify` integration.
+- Standards watch automation for fast-moving host plugin and marketplace specs.
 - More target adapters through the existing adapter interface.
 - Richer portability reports for hooks and MCP server behavior.
