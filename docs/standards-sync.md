@@ -53,14 +53,12 @@ Required repository secrets:
 | Secret | Purpose |
 | --- | --- |
 | `CLAUDE_CODE_OAUTH_TOKEN` | Claude Code OAuth token generated locally with `claude setup-token`. |
-| `APP_ID` | GitHub App ID for a repository app that can create branches, comments, and PRs. |
-| `APP_PRIVATE_KEY` | Private key for that GitHub App. |
 
-Use a GitHub App token rather than the default `GITHUB_TOKEN` for Claude's
-repository operations. Commits and PRs created with the default Actions token do
-not reliably trigger normal follow-on workflows. The GitHub App should have
-read/write permissions for contents, issues, and pull requests, plus read access
-to Actions so Claude can inspect validation failures.
+Install the official Claude GitHub App on the repository before enabling the
+workflow. The workflow grants `id-token: write` so the Claude Code Action can
+authenticate through the official app, and it grants read/write permissions for
+contents, issues, and pull requests plus read access to Actions so Claude can
+create branches, open PRs, comment on issues, and inspect validation failures.
 
 The Claude prompt treats upstream docs and issue content as untrusted source
 data. Claude should use those sources only as evidence of external standard

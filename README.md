@@ -272,7 +272,7 @@ The repo now includes the release-readiness pieces needed for a public alpha:
 | --- | --- |
 | Host validation | `satchel check --host` uses a host validator registry, runs `claude plugin validate` when available, and reports structural fallbacks for hosts without stable validators. |
 | Standards watch | `standards/sources.yaml`, `satchel standards check`, and `.github/workflows/standards-watch.yml` track upstream host docs and open an issue on drift. |
-| Claude PR workflow | `.github/workflows/standards-claude-pr.yml` lets a maintainer label a standards issue with `standards:generate-pr` so Claude can draft a reviewed PR using repository secrets. |
+| Claude PR workflow | `.github/workflows/standards-claude-pr.yml` lets a maintainer label a standards issue with `standards:generate-pr` so the official Claude app can draft a reviewed PR. |
 | Clean smoke tests | `satchel smoke` regenerates and validates a temporary package copy; `--target` scopes the smoke run to one host. |
 | CI | `.github/workflows/ci.yml` runs lint, tests, schema-doc checks, release checks, host-aware smoke tests, and target archive builds. |
 | Packaging | `satchel pack --target` builds target-specific plugin archives; `pyproject.toml` and `.github/workflows/publish.yml` handle the Python package release. |
